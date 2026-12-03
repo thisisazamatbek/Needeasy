@@ -21,7 +21,12 @@
             --text-muted: #94a3b8;
             --border-color: rgba(255, 255, 255, 0.08);
         }
-/* ... existing code ... -->
+
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            box-sizing: border-box;
+        }
+
         body {
             background-color: var(--bg-dark);
             color: var(--text-main);
@@ -31,7 +36,7 @@
             user-select: none;
             -webkit-tap-highlight-color: transparent;
             padding-top: var(--header-height, 84px);
-            padding-bottom: calc(95px + var(--tg-safe-area-inset-bottom, 0px));
+            padding-bottom: calc(28px + var(--tg-safe-area-inset-bottom, 0px));
         }
 
         /* Header - fixed at top: 0 with solid background */
@@ -45,9 +50,21 @@
             background-color: #0f111a;
             border-bottom: 1px solid var(--border-color);
         }
-/* ... existing code ... -->
+
+        .glass-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .glass-card:hover {
+            background-color: var(--card-hover);
+        }
+
         .selected-card {
-            border-color: #38bdf8;
+            border: 1px solid #38bdf8;
+            border-radius: 1rem;
             background: linear-gradient(145deg, rgba(14, 165, 233, 0.14), rgba(37, 99, 235, 0.12));
             box-shadow: 0 0 20px rgba(14, 165, 233, 0.16);
         }
@@ -56,7 +73,28 @@
             background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
             transition: opacity 0.2s ease, transform 0.15s ease;
         }
-/* ... existing code ... -->
+
+        .gradient-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Bottom Checkout Bar Slide-Up Animation */
+        #bottom-checkout-bar {
+            transform: translateY(115%);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+        }
+
+        #bottom-checkout-bar.checkout-bar-visible {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body>
+
     <!-- Header -->
     <header id="app-header" class="app-header">
         <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
@@ -81,7 +119,7 @@
     <!-- Main Container -->
     <main class="max-w-md mx-auto px-4 pt-3 space-y-4">
 
-        <!-- Red-highlighted Section 1: Do'kon / Buyurtmalarim Switcher -->
+        <!-- Do'kon / Buyurtmalarim Switcher -->
         <div class="grid grid-cols-2 gap-1.5 bg-[#181b28] p-1.5 rounded-2xl border border-white/5">
             <button onclick="switchMainView('shop')" id="view-shop-btn" class="py-2.5 px-4 rounded-xl text-xs font-bold transition-all bg-blue-600 text-white shadow-lg shadow-blue-600/25">
                 Do‘kon
@@ -94,30 +132,30 @@
 
         <!-- SHOP VIEW -->
         <div id="shop-view" class="space-y-4">
-            <!-- Red-highlighted Section 2: Premium / Stars / Gram Icon Cards -->
+            <!-- Premium / Stars / Gram Icon Cards -->
             <div class="grid grid-cols-3 gap-2.5">
                 <button onclick="switchTab('premium')" id="tab-premium" class="service-card selected-card p-3.5 rounded-2xl flex flex-col items-center justify-center gap-2.5 transition-all">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white shadow-lg shadow-purple-500/25">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg shadow-purple-500/20" style="background: linear-gradient(135deg, #6366f1 0%, #a855f7 55%, #ec4899 100%);">
+                        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2.5l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 17.06l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93L12 2.5z"/>
                         </svg>
                     </div>
                     <span class="text-xs font-bold text-white">Premium</span>
                 </button>
 
                 <button onclick="switchTab('stars')" id="tab-stars" class="service-card glass-card p-3.5 rounded-2xl flex flex-col items-center justify-center gap-2.5 transition-all">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-400 flex items-center justify-center text-slate-900 shadow-lg shadow-amber-500/20">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg shadow-amber-500/20" style="background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);">
+                        <svg class="w-6 h-6 text-[#181b28]" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2.5l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 17.06l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93L12 2.5z"/>
                         </svg>
                     </div>
                     <span class="text-xs font-bold text-slate-300">Stars</span>
                 </button>
 
                 <button onclick="switchTab('gram')" id="tab-gram" class="service-card glass-card p-3.5 rounded-2xl flex flex-col items-center justify-center gap-2.5 transition-all">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-blue-600 flex items-center justify-center text-white shadow-lg shadow-sky-500/25">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3l8 6-8 12L4 9l8-6z"/>
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/25" style="background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);">
+                        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round">
+                            <polygon points="8.5 5.5 15.5 5.5 20 11 12 19.5 4 11 8.5 5.5"/>
                         </svg>
                     </div>
                     <span class="text-xs font-bold text-slate-300">Gram</span>
@@ -218,7 +256,7 @@
                 </div>
                 <div class="border-t border-white/10 pt-2 flex justify-between text-sm">
                     <span class="text-slate-300 font-medium">To‘lov summasi:</span>
-                    <span id="modal-price" class="font-bold text-emerald-400">165 000 UZS</span>
+                    <span id="modal-price" class="font-bold text-emerald-400">165 000 so‘m</span>
                 </div>
             </div>
 
@@ -244,13 +282,23 @@
     </div>
 
     <!-- Custom Toast Notification (No alert() used) -->
-    <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900/95 border border-white/15 text-white px-4 py-2.5 rounded-2xl text-xs font-medium shadow-2xl flex items-center gap-2">
+    <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900/95 border border-white/15 text-white px-4 py-2.5 rounded-2xl text-xs font-medium shadow-2xl flex items-center gap-2">
         <span id="toast-icon">ℹ️</span>
         <span id="toast-text">Xabar</span>
     </div>
 
     <script>
-        // 1. Telegram WebApp Init
+        // 1. Dynamic Header Height Sync
+        function updateHeaderHeight() {
+            const header = document.getElementById('app-header');
+            if (header) {
+                document.documentElement.style.setProperty('--header-height', header.offsetHeight + 'px');
+            }
+        }
+        window.addEventListener('resize', updateHeaderHeight);
+        window.addEventListener('load', updateHeaderHeight);
+
+        // 2. Telegram WebApp Init
         const tg = window.Telegram?.WebApp;
         let currentUser = 'foydalanuvchi';
 
@@ -275,13 +323,22 @@
             if (tg.setHeaderColor) tg.setHeaderColor('#0f111a');
             if (tg.setBackgroundColor) tg.setBackgroundColor('#0f111a');
 
+            // Safe area o'zgarganda header balandligini qayta hisoblash
+            if (typeof tg.onEvent === 'function') {
+                tg.onEvent('safeAreaChanged', updateHeaderHeight);
+                tg.onEvent('contentSafeAreaChanged', updateHeaderHeight);
+                tg.onEvent('fullscreenChanged', updateHeaderHeight);
+            }
+
             // Foydalanuvchi ma'lumotlarini olish
             if (tg.initDataUnsafe?.user?.username) {
                 currentUser = tg.initDataUnsafe.user.username;
                 document.getElementById('tg-username').textContent = '@' + currentUser;
             }
-/* ... existing code ... -->
-        // 2. State Management & Catalog Data
+        }
+        updateHeaderHeight();
+
+        // 3. State Management & Catalog Data
         const catalog = {
             premium: [
                 { id: 'p3', title: '3 Oylik', subtitle: 'Premium', badge: 'Ommabop', price: '165 000 so‘m', icon: '💎' },
@@ -305,28 +362,41 @@
         };
 
         let activeTab = 'premium';
-        let selectedPackage = catalog.premium[0];
+        let selectedPackage = null;
         let selectedPaymentMethod = 'Click';
         let ordersHistory = [];
 
-        // 3. UI Rendering Functions
+        // Pastki "Sotib olish" panelini ko'rsatish yoki pastga yashirish
+        function setCheckoutBarVisibility(isVisible) {
+            const checkoutBar = document.getElementById('bottom-checkout-bar');
+            if (!checkoutBar) return;
+
+            if (isVisible && selectedPackage) {
+                checkoutBar.classList.add('checkout-bar-visible');
+                document.body.style.paddingBottom = 'calc(95px + var(--tg-safe-area-inset-bottom, 0px))';
+            } else {
+                checkoutBar.classList.remove('checkout-bar-visible');
+                document.body.style.paddingBottom = 'calc(28px + var(--tg-safe-area-inset-bottom, 0px))';
+            }
+        }
+
+        // 4. UI Rendering Functions
         function switchMainView(view) {
             const shopView = document.getElementById('shop-view');
             const ordersView = document.getElementById('orders-view');
             const shopBtn = document.getElementById('view-shop-btn');
             const ordersBtn = document.getElementById('view-orders-btn');
-            const checkoutBar = document.getElementById('bottom-checkout-bar');
 
             if (view === 'shop') {
                 shopView.classList.remove('hidden');
                 ordersView.classList.add('hidden');
-                checkoutBar.classList.remove('hidden');
+                setCheckoutBarVisibility(Boolean(selectedPackage));
                 shopBtn.className = 'py-2.5 px-4 rounded-xl text-xs font-bold transition-all bg-blue-600 text-white shadow-lg shadow-blue-600/25';
                 ordersBtn.className = 'py-2.5 px-4 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center justify-center gap-2';
             } else {
                 shopView.classList.add('hidden');
                 ordersView.classList.remove('hidden');
-                checkoutBar.classList.add('hidden');
+                setCheckoutBarVisibility(false);
                 ordersBtn.className = 'py-2.5 px-4 rounded-xl text-xs font-bold transition-all bg-blue-600 text-white shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2';
                 shopBtn.className = 'py-2.5 px-4 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition-all';
             }
@@ -338,7 +408,7 @@
             grid.innerHTML = '';
 
             items.forEach(item => {
-                const isSelected = selectedPackage.id === item.id;
+                const isSelected = selectedPackage?.id === item.id;
                 const card = document.createElement('div');
                 card.className = `glass-card p-3.5 cursor-pointer relative flex flex-col justify-between ${isSelected ? 'selected-card' : ''}`;
                 card.onclick = () => selectPackage(item);
@@ -356,12 +426,18 @@
                 grid.appendChild(card);
             });
 
-            document.getElementById('total-price').textContent = selectedPackage.price;
+            if (selectedPackage) {
+                document.getElementById('total-price').textContent = selectedPackage.price;
+                setCheckoutBarVisibility(true);
+            } else {
+                setCheckoutBarVisibility(false);
+            }
         }
 
         function switchTab(tab) {
             activeTab = tab;
-            selectedPackage = catalog[tab][0];
+            selectedPackage = null;
+            setCheckoutBarVisibility(false);
 
             // Service card styling
             document.querySelectorAll('.service-card').forEach(btn => {
@@ -390,6 +466,7 @@
             selectedPackage = item;
             if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
             renderPackages();
+            setCheckoutBarVisibility(true);
         }
 
         function fillMyUsername() {
@@ -408,8 +485,12 @@
             selectedBtn.classList.remove('glass-card', 'text-slate-300');
         }
 
-        // 4. Checkout & Notifications
+        // 5. Checkout & Notifications
         function openCheckoutModal() {
+            if (!selectedPackage) {
+                showToast('Avval paketni tanlang!', '⚠️');
+                return;
+            }
             const recipient = document.getElementById('recipient-input').value.trim().replace(/^@/, '');
             if (!recipient) {
                 showToast('Iltimos, qabul qiluvchi username kiriting!', '⚠️');
@@ -433,6 +514,7 @@
         }
 
         function confirmOrder() {
+            if (!selectedPackage) return;
             const recipient = document.getElementById('recipient-input').value.trim().replace(/^@/, '');
             const orderPayload = {
                 service: activeTab,
@@ -491,6 +573,7 @@
         }
 
         // Initial Render
+        setCheckoutBarVisibility(false);
         renderPackages();
     </script>
 </body>
