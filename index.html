@@ -35,16 +35,19 @@
             overflow-x: hidden;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
-            padding-top: var(--tg-safe-area-inset-top, 0px);
+            padding-top: var(--header-height, calc(68px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)));
             padding-bottom: calc(28px + var(--tg-safe-area-inset-bottom, 0px));
         }
 
-        /* Header - scrolls naturally with content so more space opens up */
+        /* Header - fixed at the very top so it stays locked in place while scrolling */
         .app-header {
-            position: relative;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
             width: 100%;
-            z-index: 20;
-            padding-top: var(--tg-content-safe-area-inset-top, 0px);
+            z-index: 40;
+            padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
             background-color: #0f111a;
             border-bottom: 1px solid var(--border-color);
         }
@@ -184,6 +187,29 @@
                 <div id="packages-grid" class="grid grid-cols-2 gap-3">
                     <!-- Packages rendered via JS -->
                 </div>
+
+                <!-- Custom Amount Box for Stars & Gram -->
+                <div id="custom-amount-box" class="hidden glass-card p-4 space-y-2.5 border border-blue-500/20">
+                    <div class="flex items-center justify-between">
+                        <label for="custom-amount-input" id="custom-amount-label" class="text-xs font-semibold text-slate-300">
+                            Ixtiyoriy miqdor kiriting
+                        </label>
+                        <span id="custom-unit-rate" class="text-[11px] font-medium text-blue-400"></span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <div class="relative flex-1">
+                            <input type="number" id="custom-amount-input" min="1" step="1" inputmode="numeric"
+                                placeholder="Masalan: 350"
+                                oninput="handleCustomAmountInput()"
+                                class="w-full bg-[#121420] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition">
+                        </div>
+                        <div class="bg-[#121420] border border-white/10 rounded-xl px-3.5 py-2.5 text-right min-w-[115px]">
+                            <span class="text-[10px] text-slate-400 block leading-none mb-1">Narxi:</span>
+                            <span id="custom-calculated-price" class="text-xs font-bold text-emerald-400">0 so‘m</span>
+                        </div>
+                    </div>
+                    <p id="custom-amount-hint" class="text-[11px] text-slate-400"></p>
+                </div>
             </div>
 
             <!-- Info Banner -->
@@ -286,9 +312,13 @@
     </div>
 
     <script>
-        // 1. Dynamic Header Height Sync (kept as no-op for compatibility)
+        // 1. Dynamic Header Height Sync so fixed header stays locked and never overlaps content
         function updateHeaderHeight() {
-            document.documentElement.style.setProperty('--header-height', '0px');
+            const header = document.getElementById('app-header');
+            if (header) {
+                const height = header.offsetHeight;
+                document.documentElement.style.setProperty('--header-height', height + 'px');
+            }
         }
         window.addEventListener('resize', updateHeaderHeight);
         window.addEventListener('load', updateHeaderHeight);
@@ -349,17 +379,73 @@
                 { id: 's2500', title: '2 500 Stars', subtitle: 'Telegram', badge: 'VIP paket', price: '650 000 so‘m', icon: '👑' }
             ],
             gram: [
-                { id: 'g100', title: '100 GRAM', subtitle: 'TON Network', badge: 'Tezkor', price: '18 000 so‘m', icon: '🪙' },
-                { id: 'g500', title: '500 GRAM', subtitle: 'TON Network', badge: 'Ommabop', price: '85 000 so‘m', icon: '🪙' },
-                { id: 'g1000', title: '1 000 GRAM', subtitle: 'TON Network', badge: 'Komissiyasiz', price: '165 000 so‘m', icon: '💰' },
-                { id: 'g5000', title: '5 000 GRAM', subtitle: 'TON Network', badge: 'Investor', price: '810 000 so‘m', icon: '🏦' }
+                { id: 'g100', title: '100 GRAM', subtitle: 'TON Network', badge: 'Tezkor', price: '18 000 so‘m', iconType: 'gram' },
+                { id: 'g500', title: '500 GRAM', subtitle: 'TON Network', badge: 'Ommabop', price: '85 000 so‘m', iconType: 'gram' },
+                { id: 'g1000', title: '1 000 GRAM', subtitle: 'TON Network', badge: 'Komissiyasiz', price: '165 000 so‘m', iconType: 'gram' },
+                { id: 'g5000', title: '5 000 GRAM', subtitle: 'TON Network', badge: 'Investor', price: '810 000 so‘m', iconType: 'gram' }
             ]
+        };
+
+        // Unit price config (in UZS) for custom Stars and Gram amounts
+        const customRates = {
+            stars: {
+                unitPrice: 270, // ~270 so'm per Star
+                min: 50,
+                max: 100000,
+                unitLabel: 'Stars',
+                subtitle: 'Telegram',
+                label: 'O‘zingiz xohlagan Stars miqdorini kiriting',
+                rateText: '1 Star ≈ 270 so‘m',
+                placeholder: 'Masalan: 350',
+                hint: 'Kamida 50 Stars kiriting. Miqdor kiritilgach narx avtomatik hisoblanadi.'
+            },
+            gram: {
+                unitPrice: 170, // ~170 so'm per GRAM
+                min: 10,
+                max: 1000000,
+                unitLabel: 'GRAM',
+                subtitle: 'TON Network',
+                label: 'O‘zingiz xohlagan GRAM miqdorini kiriting',
+                rateText: '1 GRAM ≈ 170 so‘m',
+                placeholder: 'Masalan: 750',
+                hint: 'Kamida 10 GRAM kiriting. Miqdor kiritilgach narx avtomatik hisoblanadi.'
+            }
         };
 
         let activeTab = 'premium';
         let selectedPackage = null;
         let selectedPaymentMethod = 'Click';
         let ordersHistory = [];
+
+        // Helper to format numbers with spaces (e.g., 165 000)
+        function formatSom(amount) {
+            const rounded = Math.max(0, Math.round(Number(amount) || 0));
+            return rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' so‘m';
+        }
+
+        // Helper to format integers with spaces (e.g., 1 250)
+        function formatQty(qty) {
+            const num = Math.max(0, Math.floor(Number(qty) || 0));
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        }
+
+        // Render Gram coin icon SVG
+        function getGramIconHtml() {
+            return `
+                <span class="w-7 h-7 rounded-full flex items-center justify-center bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 text-white shadow-sm shadow-blue-500/30">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round">
+                        <polygon points="8.5 5.5 15.5 5.5 20 11 12 19.5 4 11 8.5 5.5"/>
+                    </svg>
+                </span>
+            `;
+        }
+
+        function getPackageIconHtml(item) {
+            if (item.iconType === 'gram') {
+                return getGramIconHtml();
+            }
+            return `<span class="text-xl leading-none">${item.icon || '⭐'}</span>`;
+        }
 
         // Pastki "Sotib olish" panelini ko'rsatish yoki pastga yashirish
         function setCheckoutBarVisibility(isVisible) {
@@ -409,8 +495,8 @@
                 card.onclick = () => selectPackage(item);
 
                 card.innerHTML = `
-                    <div class="flex items-start justify-between mb-2">
-                        <span class="text-xl">${item.icon}</span>
+                    <div class="flex items-start justify-between mb-2.5">
+                        ${getPackageIconHtml(item)}
                         <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-300">${item.badge}</span>
                     </div>
                     <div>
@@ -421,12 +507,94 @@
                 grid.appendChild(card);
             });
 
+            renderCustomAmountBox();
+
             if (selectedPackage) {
                 document.getElementById('total-price').textContent = selectedPackage.price;
                 setCheckoutBarVisibility(true);
             } else {
                 setCheckoutBarVisibility(false);
             }
+        }
+
+        function renderCustomAmountBox() {
+            const box = document.getElementById('custom-amount-box');
+            const input = document.getElementById('custom-amount-input');
+            const label = document.getElementById('custom-amount-label');
+            const rateEl = document.getElementById('custom-unit-rate');
+            const hintEl = document.getElementById('custom-amount-hint');
+            const calcPriceEl = document.getElementById('custom-calculated-price');
+
+            if (!box || !input) return;
+
+            const config = customRates[activeTab];
+            if (!config) {
+                box.classList.add('hidden');
+                input.value = '';
+                calcPriceEl.textContent = formatSom(0);
+                return;
+            }
+
+            box.classList.remove('hidden');
+            label.textContent = config.label;
+            rateEl.textContent = config.rateText;
+            input.placeholder = config.placeholder;
+            hintEl.textContent = config.hint;
+
+            if (selectedPackage?.isCustom && selectedPackage.serviceTab === activeTab) {
+                input.value = selectedPackage.qty;
+                calcPriceEl.textContent = selectedPackage.price;
+            } else {
+                input.value = '';
+                calcPriceEl.textContent = formatSom(0);
+            }
+        }
+
+        function handleCustomAmountInput() {
+            const config = customRates[activeTab];
+            const input = document.getElementById('custom-amount-input');
+            const calcPriceEl = document.getElementById('custom-calculated-price');
+
+            if (!config || !input) return;
+
+            const rawQty = parseInt(input.value, 10);
+            if (!rawQty || rawQty <= 0) {
+                calcPriceEl.textContent = formatSom(0);
+                if (selectedPackage?.isCustom) {
+                    selectedPackage = null;
+                    setCheckoutBarVisibility(false);
+                    // Clear selected highlight from preset cards if any
+                    document.querySelectorAll('#packages-grid > div').forEach(card => {
+                        card.classList.remove('selected-card');
+                    });
+                }
+                return;
+            }
+
+            const totalSom = rawQty * config.unitPrice;
+            const formattedPrice = formatSom(totalSom);
+            calcPriceEl.textContent = formattedPrice;
+
+            selectedPackage = {
+                id: `custom-${activeTab}-${rawQty}`,
+                isCustom: true,
+                serviceTab: activeTab,
+                qty: rawQty,
+                title: `${formatQty(rawQty)} ${config.unitLabel}`,
+                subtitle: config.subtitle,
+                badge: 'Ixtiyoriy',
+                price: formattedPrice,
+                iconType: activeTab === 'gram' ? 'gram' : null,
+                icon: activeTab === 'stars' ? '⭐' : '💎'
+            };
+
+            // Remove selection border from preset cards since custom amount is active
+            document.querySelectorAll('#packages-grid > div').forEach(card => {
+                card.classList.remove('selected-card');
+            });
+
+            document.getElementById('total-price').textContent = formattedPrice;
+            setCheckoutBarVisibility(true);
         }
 
         function switchTab(tab) {
@@ -483,7 +651,13 @@
         // 5. Checkout & Notifications
         function openCheckoutModal() {
             if (!selectedPackage) {
-                showToast('Avval paketni tanlang!', '⚠️');
+                showToast('Avval paketni tanlang yoki miqdor kiriting!', '⚠️');
+                return;
+            }
+            const config = customRates[activeTab];
+            if (selectedPackage.isCustom && config && selectedPackage.qty < config.min) {
+                showToast(`Minimal miqdor: ${config.min} ${config.unitLabel}`, '⚠️');
+                document.getElementById('custom-amount-input')?.focus();
                 return;
             }
             const recipient = document.getElementById('recipient-input').value.trim().replace(/^@/, '');
