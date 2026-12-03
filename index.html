@@ -35,19 +35,19 @@
             overflow-x: hidden;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
-            padding-top: 0;
+            padding-top: var(--header-height, 110px);
             padding-bottom: calc(95px + var(--tg-safe-area-inset-bottom, 0px));
         }
 
-        /* Header - anchored at top: 0 to cover full status bar & Telegram safe area */
+        /* Header - fixed at top: 0 with solid background to completely block scrolled content */
         .app-header {
-            position: sticky;
+            position: fixed;
             top: 0;
+            left: 0;
+            right: 0;
             z-index: 40;
             padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
-            background: rgba(15, 17, 26, 0.96);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
+            background-color: #0f111a;
             border-bottom: 1px solid var(--border-color);
         }
 
@@ -87,7 +87,7 @@
 <body class="antialiased">
 
     <!-- Header -->
-    <header class="app-header">
+    <header id="app-header" class="app-header">
         <div class="max-w-md mx-auto px-4 py-3.5 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-500 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
@@ -269,11 +269,22 @@
                 if (tg.contentSafeAreaInset) {
                     document.documentElement.style.setProperty('--tg-content-safe-area-inset-top', `${tg.contentSafeAreaInset.top}px`);
                 }
+                syncHeaderHeight();
             };
             updateSafeArea();
             tg.onEvent('safeAreaChanged', updateSafeArea);
             tg.onEvent('contentSafeAreaChanged', updateSafeArea);
         }
+
+        function syncHeaderHeight() {
+            const header = document.getElementById('app-header');
+            if (header) {
+                document.documentElement.style.setProperty('--header-height', `${header.offsetHeight}px`);
+            }
+        }
+        window.addEventListener('resize', syncHeaderHeight);
+        window.addEventListener('load', syncHeaderHeight);
+        setTimeout(syncHeaderHeight, 100);
 
         // 2. State Management & Catalog Data
         const catalog = {
