@@ -35,18 +35,16 @@
             overflow-x: hidden;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
-            padding-top: var(--header-height, 84px);
+            padding-top: var(--tg-safe-area-inset-top, 0px);
             padding-bottom: calc(28px + var(--tg-safe-area-inset-bottom, 0px));
         }
 
-        /* Header - fixed at top: 0 with solid background */
+        /* Header - scrolls naturally with content so more space opens up */
         .app-header {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 40;
-            padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+            position: relative;
+            width: 100%;
+            z-index: 20;
+            padding-top: var(--tg-content-safe-area-inset-top, 0px);
             background-color: #0f111a;
             border-bottom: 1px solid var(--border-color);
         }
@@ -288,12 +286,9 @@
     </div>
 
     <script>
-        // 1. Dynamic Header Height Sync
+        // 1. Dynamic Header Height Sync (kept as no-op for compatibility)
         function updateHeaderHeight() {
-            const header = document.getElementById('app-header');
-            if (header) {
-                document.documentElement.style.setProperty('--header-height', header.offsetHeight + 'px');
-            }
+            document.documentElement.style.setProperty('--header-height', '0px');
         }
         window.addEventListener('resize', updateHeaderHeight);
         window.addEventListener('load', updateHeaderHeight);
