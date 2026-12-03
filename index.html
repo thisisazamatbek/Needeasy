@@ -8,15 +8,14 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Inter Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-dark: #0f111a;
-            --card-bg: #181b28;
-            --card-hover: #1f2334;
-            --accent-blue: #2563eb;
-            --accent-purple: #7c3aed;
+            --bg-dark: #06070a;
+            --card-bg: #15171c;
+            --card-hover: #1c1f26;
+            --accent-blue: #3b82f6;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --border-color: rgba(255, 255, 255, 0.08);
@@ -25,6 +24,10 @@
         * {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             box-sizing: border-box;
+        }
+
+        .font-mono-price {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
         }
 
         body {
@@ -47,16 +50,20 @@
             right: 0;
             width: 100%;
             z-index: 40;
-            padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
-            background-color: #0f111a;
+            padding-top: var(--tg-safe-area-inset-top, 0px);
+            background-color: #06070a;
             border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-controls-row {
+            min-height: var(--tg-content-safe-area-inset-top, 46px);
         }
 
         .glass-card {
             background-color: var(--card-bg);
             border: 1px solid var(--border-color);
-            border-radius: 1rem;
-            transition: all 0.2s ease;
+            border-radius: 1.15rem;
+            transition: all 0.18s ease;
         }
 
         .glass-card:hover {
@@ -64,33 +71,30 @@
         }
 
         .selected-card {
-            border: 1px solid #38bdf8;
-            border-radius: 1rem;
-            background: linear-gradient(145deg, rgba(14, 165, 233, 0.14), rgba(37, 99, 235, 0.12));
-            box-shadow: 0 0 20px rgba(14, 165, 233, 0.16);
+            border: 1.5px solid #4f8ff7;
+            border-radius: 1.15rem;
+            background-color: #17274d;
+        }
+
+        .pill-tab-default {
+            background-color: #15171c;
+            border: 1.5px solid transparent;
+            color: #e2e8f0;
+        }
+
+        .pill-tab-active {
+            background-color: #17274d;
+            border: 1.5px solid #4f8ff7;
+            color: #ffffff;
         }
 
         .gradient-btn {
-            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+            background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
             transition: opacity 0.2s ease, transform 0.15s ease;
         }
 
         .gradient-btn:active {
-            transform: scale(0.98);
-        }
-
-        /* Bottom Checkout Bar Slide-Up Animation */
-        #bottom-checkout-bar {
-            transform: translateY(115%);
-            opacity: 0;
-            pointer-events: none;
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-        }
-
-        #bottom-checkout-bar.checkout-bar-visible {
-            transform: translateY(0);
-            opacity: 1;
-            pointer-events: auto;
+            transform: scale(0.985);
         }
     </style>
 </head>
@@ -98,22 +102,8 @@
 
     <!-- Header -->
     <header id="app-header" class="app-header">
-        <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
-                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-base font-bold tracking-tight text-white">Needeasy</h1>
-                    <p class="text-xs text-slate-400">Tezkor raqamli xizmatlar</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-full border border-white/10">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span id="tg-username" class="text-xs font-medium text-slate-300">@foydalanuvchi</span>
-            </div>
+        <div class="header-controls-row max-w-md mx-auto px-28 flex items-center justify-center">
+            <h1 class="text-[17px] font-bold tracking-tight text-white truncate">Needeasy</h1>
         </div>
     </header>
 
@@ -133,96 +123,71 @@
 
         <!-- SHOP VIEW -->
         <div id="shop-view" class="space-y-4">
-            <!-- Premium / Stars / Gram Icon Cards -->
+            <!-- Pill Service Tabs: GRAM / Stars / Premium -->
             <div class="grid grid-cols-3 gap-2.5">
-                <button onclick="switchTab('premium')" id="tab-premium" class="service-card selected-card p-3.5 rounded-2xl flex flex-col items-center justify-center gap-2.5 transition-all">
-                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg shadow-purple-500/20" style="background: linear-gradient(135deg, #6366f1 0%, #a855f7 55%, #ec4899 100%);">
-                        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2.5l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 17.06l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93L12 2.5z"/>
-                        </svg>
-                    </div>
-                    <span class="text-xs font-bold text-white">Premium</span>
+                <button onclick="switchTab('gram')" id="tab-gram" class="service-card pill-tab-active py-2.5 px-3 rounded-full text-sm font-semibold transition-all text-center">
+                    GRAM
                 </button>
-
-                <button onclick="switchTab('stars')" id="tab-stars" class="service-card glass-card p-3.5 rounded-2xl flex flex-col items-center justify-center gap-2.5 transition-all">
-                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg shadow-amber-500/20" style="background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);">
-                        <svg class="w-6 h-6 text-[#181b28]" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2.5l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 17.06l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93L12 2.5z"/>
-                        </svg>
-                    </div>
-                    <span class="text-xs font-bold text-slate-300">Stars</span>
+                <button onclick="switchTab('stars')" id="tab-stars" class="service-card pill-tab-default py-2.5 px-3 rounded-full text-sm font-semibold transition-all text-center">
+                    Stars
                 </button>
-
-                <button onclick="switchTab('gram')" id="tab-gram" class="service-card glass-card p-3.5 rounded-2xl flex flex-col items-center justify-center gap-2.5 transition-all">
-                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/25" style="background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);">
-                        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round">
-                            <polygon points="8.5 5.5 15.5 5.5 20 11 12 19.5 4 11 8.5 5.5"/>
-                        </svg>
-                    </div>
-                    <span class="text-xs font-bold text-slate-300">Gram</span>
+                <button onclick="switchTab('premium')" id="tab-premium" class="service-card pill-tab-default py-2.5 px-3 rounded-full text-sm font-semibold transition-all text-center">
+                    Premium
                 </button>
             </div>
 
-            <!-- Recipient Username Input -->
-            <div class="glass-card p-4 space-y-2.5">
-                <div class="flex items-center justify-between">
-                    <label for="recipient-input" class="text-xs font-semibold text-slate-300">Qabul qiluvchi (@username)</label>
-                    <button onclick="fillMyUsername()" class="text-[11px] font-medium text-blue-400 hover:text-blue-300 transition">
+            <!-- Recipient Address Input -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between px-0.5">
+                    <label for="recipient-input" class="text-[13px] font-medium text-slate-200">Qabul qiluvchi manzili</label>
+                    <button onclick="fillMyUsername()" class="text-[11px] font-medium text-sky-400 hover:text-sky-300 transition">
                         O‘zimga yuborish
                     </button>
                 </div>
-                <div class="relative">
-                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-medium">@</span>
-                    <input type="text" id="recipient-input" placeholder="username" 
-                        class="w-full bg-[#121420] border border-white/10 rounded-xl pl-8 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition">
+                <input type="text" id="recipient-input" placeholder="@username kiritish" 
+                    class="w-full bg-[#15171c] border border-white/10 rounded-2xl px-4 py-3.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-500 transition">
+            </div>
+
+            <!-- Custom Amount Box for Stars & GRAM -->
+            <div id="custom-amount-box" class="bg-[#15171c] border border-white/10 rounded-2xl p-3.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <label for="custom-amount-input" id="custom-amount-label" class="text-xs font-medium text-slate-300">
+                        O‘zingiz xohlagan Stars miqdorini kiriting
+                    </label>
+                    <span id="custom-unit-rate" class="text-[11px] font-mono-price text-sky-400">1 Star ≈ 250 UZS</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <input type="number" id="custom-amount-input" min="1" step="1" inputmode="numeric"
+                        placeholder="Masalan: 350"
+                        oninput="handleCustomAmountInput()"
+                        class="flex-1 bg-[#0b0d12] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 transition">
+                    <div class="bg-[#0b0d12] border border-white/10 rounded-xl px-3 py-2 text-right min-w-[118px]">
+                        <span class="text-[10px] text-slate-400 block leading-none mb-1">Narxi:</span>
+                        <span id="custom-calculated-price" class="text-xs font-bold font-mono-price text-slate-200">0 UZS</span>
+                    </div>
                 </div>
             </div>
 
-            <!-- Dynamic Packages Section -->
-            <div class="space-y-3">
-                <div class="flex items-center justify-between px-1">
-                    <h2 id="section-title" class="text-sm font-bold text-white">Telegram Premium obunasi</h2>
-                    <span class="text-[11px] text-slate-400">Avtomatik yetkazish</span>
-                </div>
-                <div id="packages-grid" class="grid grid-cols-2 gap-3">
-                    <!-- Packages rendered via JS -->
-                </div>
-
-                <!-- Custom Amount Box for Stars & Gram -->
-                <div id="custom-amount-box" class="hidden glass-card p-4 space-y-2.5 border border-blue-500/20">
-                    <div class="flex items-center justify-between">
-                        <label for="custom-amount-input" id="custom-amount-label" class="text-xs font-semibold text-slate-300">
-                            Ixtiyoriy miqdor kiriting
-                        </label>
-                        <span id="custom-unit-rate" class="text-[11px] font-medium text-blue-400"></span>
-                    </div>
-                    <div class="flex items-center gap-2.5">
-                        <div class="relative flex-1">
-                            <input type="number" id="custom-amount-input" min="1" step="1" inputmode="numeric"
-                                placeholder="Masalan: 350"
-                                oninput="handleCustomAmountInput()"
-                                class="w-full bg-[#121420] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition">
-                        </div>
-                        <div class="bg-[#121420] border border-white/10 rounded-xl px-3.5 py-2.5 text-right min-w-[115px]">
-                            <span class="text-[10px] text-slate-400 block leading-none mb-1">Narxi:</span>
-                            <span id="custom-calculated-price" class="text-xs font-bold text-emerald-400">0 so‘m</span>
-                        </div>
-                    </div>
-                    <p id="custom-amount-hint" class="text-[11px] text-slate-400"></p>
-                </div>
+            <!-- Dynamic Vertical Packages List -->
+            <div id="packages-grid" class="space-y-3">
+                <!-- Packages rendered via JS -->
             </div>
 
-            <!-- Info Banner -->
-            <div class="glass-card p-4 flex items-start gap-3 bg-gradient-to-r from-blue-950/40 to-purple-950/40">
-                <div class="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center shrink-0 mt-0.5 text-blue-400">
-                    ⚡
+            <!-- Bottom Summary & Buy Card -->
+            <div class="bg-[#15171c] border border-white/10 rounded-3xl p-4 space-y-4">
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2 text-xs sm:text-sm">
+                        <span class="text-slate-400">Tanlangan paket:</span>
+                        <span id="summary-selected-package" class="font-mono-price font-medium text-slate-200 text-right">Stars - 50 Stars</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs sm:text-sm text-slate-400">Jami summa:</span>
+                        <span id="total-price" class="font-mono-price text-lg sm:text-xl font-bold text-white">13 000 UZS</span>
+                    </div>
                 </div>
-                <div class="space-y-1">
-                    <h3 class="text-xs font-bold text-white">1 daqiqada tushadi</h3>
-                    <p class="text-[11px] text-slate-400 leading-relaxed">
-                        To‘lov tasdiqlanishi bilan tizim avtomatik tarzda hisobingizga yuboradi.
-                    </p>
-                </div>
+                <button onclick="openCheckoutModal()" class="w-full bg-[#3b82f6] hover:bg-[#2563eb] active:scale-[0.99] transition-all py-3.5 rounded-full text-sm font-bold text-white shadow-lg shadow-blue-600/25">
+                    Sotib olish
+                </button>
             </div>
         </div>
 
@@ -243,25 +208,9 @@
 
     </main>
 
-    <!-- Bottom Fixed Checkout Bar -->
-    <div id="bottom-checkout-bar" class="fixed bottom-0 left-0 right-0 z-40 bg-[#121420]/95 backdrop-blur-lg border-t border-white/10 px-4 pt-3 pb-[calc(12px+var(--tg-safe-area-inset-bottom,0px))]">
-        <div class="max-w-md mx-auto flex items-center justify-between gap-4">
-            <div>
-                <span class="text-[11px] text-slate-400 block">Jami to‘lov:</span>
-                <span id="total-price" class="text-lg font-extrabold text-white">165 000 so‘m</span>
-            </div>
-            <button onclick="openCheckoutModal()" class="gradient-btn px-6 py-3 rounded-xl text-sm font-bold text-white shadow-lg shadow-blue-600/25 flex items-center gap-2">
-                <span>Sotib olish</span>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                </svg>
-            </button>
-        </div>
-    </div>
-
     <!-- Custom Checkout & Message Modal -->
     <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-        <div class="bg-[#111520] border border-white/10 rounded-3xl w-full max-w-md p-5 space-y-4 transform transition-all">
+        <div class="bg-[#15171c] border border-white/10 rounded-3xl w-full max-w-md p-5 space-y-4 transform transition-all">
             <div class="flex items-center justify-between">
                 <h3 class="text-base font-bold text-white">Buyurtmani tasdiqlash</h3>
                 <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-slate-400 hover:text-white">
@@ -269,10 +218,10 @@
                 </button>
             </div>
 
-            <div class="bg-[#07090e] rounded-2xl p-4 space-y-2.5 border border-white/5 text-xs">
+            <div class="bg-[#0b0d12] rounded-2xl p-4 space-y-2.5 border border-white/5 text-xs">
                 <div class="flex justify-between">
                     <span class="text-slate-400">Xizmat:</span>
-                    <span id="modal-item" class="font-semibold text-white">Telegram Premium — 3 oy</span>
+                    <span id="modal-item" class="font-semibold text-white">Stars - 50 Stars</span>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-slate-400">Qabul qiluvchi:</span>
@@ -280,7 +229,7 @@
                 </div>
                 <div class="border-t border-white/10 pt-2 flex justify-between text-sm">
                     <span class="text-slate-300 font-medium">To‘lov summasi:</span>
-                    <span id="modal-price" class="font-bold text-emerald-400">165 000 so‘m</span>
+                    <span id="modal-price" class="font-bold font-mono-price text-emerald-400">13 000 UZS</span>
                 </div>
             </div>
 
@@ -299,7 +248,7 @@
                 </div>
             </div>
 
-            <button onclick="confirmOrder()" class="w-full gradient-btn py-3.5 rounded-xl text-sm font-bold text-white shadow-lg">
+            <button onclick="confirmOrder()" class="w-full bg-[#3b82f6] hover:bg-[#2563eb] py-3.5 rounded-full text-sm font-bold text-white shadow-lg">
                 To‘lovga o‘tish
             </button>
         </div>
@@ -331,7 +280,6 @@
             tg.ready();
             tg.expand();
 
-            // To'liq ekran rejimini yoqish (Telegram Bot API 8.0+)
             if (typeof tg.requestFullscreen === 'function') {
                 try {
                     tg.requestFullscreen();
@@ -340,128 +288,90 @@
                 }
             }
 
-            // Ilovani pastga tortib yopib qo'yishni bloklash
             if (typeof tg.disableVerticalSwipes === 'function') {
                 tg.disableVerticalSwipes();
             }
 
-            if (tg.setHeaderColor) tg.setHeaderColor('#0f111a');
-            if (tg.setBackgroundColor) tg.setBackgroundColor('#0f111a');
+            if (tg.setHeaderColor) tg.setHeaderColor('#06070a');
+            if (tg.setBackgroundColor) tg.setBackgroundColor('#06070a');
 
-            // Safe area o'zgarganda header balandligini qayta hisoblash
             if (typeof tg.onEvent === 'function') {
                 tg.onEvent('safeAreaChanged', updateHeaderHeight);
                 tg.onEvent('contentSafeAreaChanged', updateHeaderHeight);
                 tg.onEvent('fullscreenChanged', updateHeaderHeight);
             }
 
-            // Foydalanuvchi ma'lumotlarini olish
             if (tg.initDataUnsafe?.user?.username) {
                 currentUser = tg.initDataUnsafe.user.username;
-                document.getElementById('tg-username').textContent = '@' + currentUser;
             }
         }
         updateHeaderHeight();
 
         // 3. State Management & Catalog Data
         const catalog = {
-            premium: [
-                { id: 'p3', title: '3 Oylik', subtitle: 'Premium', badge: 'Ommabop', price: '165 000 so‘m', icon: '💎' },
-                { id: 'p6', title: '6 Oylik', subtitle: 'Premium', badge: '-12% chegirma', price: '290 000 so‘m', icon: '👑' },
-                { id: 'p12', title: '12 Oylik', subtitle: 'Premium', badge: 'Eng foydali', price: '510 000 so‘m', icon: '🚀' }
-            ],
             stars: [
-                { id: 's50', title: '50 Stars', subtitle: 'Telegram', badge: 'Boshlang‘ich', price: '14 500 so‘m', icon: '⭐' },
-                { id: 's100', title: '100 Stars', subtitle: 'Telegram', badge: 'Ommabop', price: '28 000 so‘m', icon: '⭐' },
-                { id: 's250', title: '250 Stars', subtitle: 'Telegram', badge: 'Qulay tanlov', price: '69 000 so‘m', icon: '🌟' },
-                { id: 's500', title: '500 Stars', subtitle: 'Telegram', badge: 'Chegirmali', price: '135 000 so‘m', icon: '🌟' },
-                { id: 's1000', title: '1 000 Stars', subtitle: 'Telegram', badge: 'Pro paket', price: '265 000 so‘m', icon: '✨' },
-                { id: 's2500', title: '2 500 Stars', subtitle: 'Telegram', badge: 'VIP paket', price: '650 000 so‘m', icon: '👑' }
+                { id: 's50', title: '50 Stars', categoryLabel: 'Stars', price: '13 000 UZS' },
+                { id: 's100', title: '100 Stars', categoryLabel: 'Stars', price: '25 000 UZS' },
+                { id: 's250', title: '250 Stars', categoryLabel: 'Stars', price: '60 000 UZS' },
+                { id: 's500', title: '500 Stars', categoryLabel: 'Stars', price: '118 000 UZS' },
+                { id: 's1000', title: '1000 Stars', categoryLabel: 'Stars', price: '230 000 UZS' },
+                { id: 's2500', title: '2500 Stars', categoryLabel: 'Stars', price: '560 000 UZS' }
+            ],
+            premium: [
+                { id: 'p3', title: '3 Oylik', categoryLabel: 'Premium', price: '165 000 UZS' },
+                { id: 'p6', title: '6 Oylik', categoryLabel: 'Premium', price: '290 000 UZS' },
+                { id: 'p12', title: '12 Oylik', categoryLabel: 'Premium', price: '510 000 UZS' }
             ],
             gram: [
-                { id: 'g100', title: '100 GRAM', subtitle: 'TON Network', badge: 'Tezkor', price: '18 000 so‘m', iconType: 'gram' },
-                { id: 'g500', title: '500 GRAM', subtitle: 'TON Network', badge: 'Ommabop', price: '85 000 so‘m', iconType: 'gram' },
-                { id: 'g1000', title: '1 000 GRAM', subtitle: 'TON Network', badge: 'Komissiyasiz', price: '165 000 so‘m', iconType: 'gram' },
-                { id: 'g5000', title: '5 000 GRAM', subtitle: 'TON Network', badge: 'Investor', price: '810 000 so‘m', iconType: 'gram' }
+                { id: 'g100', title: '100 GRAM', categoryLabel: 'GRAM', price: '18 000 UZS' },
+                { id: 'g500', title: '500 GRAM', categoryLabel: 'GRAM', price: '85 000 UZS' },
+                { id: 'g1000', title: '1000 GRAM', categoryLabel: 'GRAM', price: '165 000 UZS' },
+                { id: 'g5000', title: '5000 GRAM', categoryLabel: 'GRAM', price: '810 000 UZS' }
             ]
         };
 
-        // Unit price config (in UZS) for custom Stars and Gram amounts
+        // Unit price config (in UZS) for custom Stars and GRAM amounts
         const customRates = {
             stars: {
-                unitPrice: 270, // ~270 so'm per Star
+                unitPrice: 250,
                 min: 50,
-                max: 100000,
                 unitLabel: 'Stars',
-                subtitle: 'Telegram',
+                categoryLabel: 'Stars',
                 label: 'O‘zingiz xohlagan Stars miqdorini kiriting',
-                rateText: '1 Star ≈ 270 so‘m',
-                placeholder: 'Masalan: 350',
-                hint: 'Kamida 50 Stars kiriting. Miqdor kiritilgach narx avtomatik hisoblanadi.'
+                rateText: '1 Star ≈ 250 UZS',
+                placeholder: 'Masalan: 350'
             },
             gram: {
-                unitPrice: 170, // ~170 so'm per GRAM
+                unitPrice: 170,
                 min: 10,
-                max: 1000000,
                 unitLabel: 'GRAM',
-                subtitle: 'TON Network',
+                categoryLabel: 'GRAM',
                 label: 'O‘zingiz xohlagan GRAM miqdorini kiriting',
-                rateText: '1 GRAM ≈ 170 so‘m',
-                placeholder: 'Masalan: 750',
-                hint: 'Kamida 10 GRAM kiriting. Miqdor kiritilgach narx avtomatik hisoblanadi.'
+                rateText: '1 GRAM ≈ 170 UZS',
+                placeholder: 'Masalan: 750'
             }
         };
 
-        let activeTab = 'premium';
-        let selectedPackage = null;
+        let activeTab = 'gram';
+        let selectedPackage = catalog.gram[0];
         let selectedPaymentMethod = 'Click';
         let ordersHistory = [];
 
-        // Helper to format numbers with spaces (e.g., 165 000)
-        function formatSom(amount) {
-            const rounded = Math.max(0, Math.round(Number(amount) || 0));
-            return rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' so‘m';
+        function formatUZS(amount) {
+            return Math.round(amount).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' UZS';
         }
 
-        // Helper to format integers with spaces (e.g., 1 250)
-        function formatQty(qty) {
-            const num = Math.max(0, Math.floor(Number(qty) || 0));
-            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-        }
-
-        // Render Gram coin icon SVG
-        function getGramIconHtml() {
-            return `
-                <span class="w-7 h-7 rounded-full flex items-center justify-center bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 text-white shadow-sm shadow-blue-500/30">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round">
-                        <polygon points="8.5 5.5 15.5 5.5 20 11 12 19.5 4 11 8.5 5.5"/>
-                    </svg>
-                </span>
-            `;
-        }
-
-        function getPackageIconHtml(item) {
-            if (item.iconType === 'gram') {
-                return getGramIconHtml();
+        function updateSummaryDisplay() {
+            const summaryPkg = document.getElementById('summary-selected-package');
+            const totalPrice = document.getElementById('total-price');
+            if (summaryPkg && selectedPackage) {
+                summaryPkg.textContent = `${selectedPackage.categoryLabel} - ${selectedPackage.title}`;
             }
-            return `<span class="text-xl leading-none">${item.icon || '⭐'}</span>`;
-        }
-
-        // Pastki "Sotib olish" panelini ko'rsatish yoki pastga yashirish
-        function setCheckoutBarVisibility(isVisible) {
-            const checkoutBar = document.getElementById('bottom-checkout-bar');
-            if (!checkoutBar) return;
-
-            if (isVisible && selectedPackage) {
-                checkoutBar.classList.add('checkout-bar-visible');
-                document.body.style.paddingBottom = 'calc(95px + var(--tg-safe-area-inset-bottom, 0px))';
-            } else {
-                checkoutBar.classList.remove('checkout-bar-visible');
-                document.body.style.paddingBottom = 'calc(28px + var(--tg-safe-area-inset-bottom, 0px))';
+            if (totalPrice && selectedPackage) {
+                totalPrice.textContent = selectedPackage.price;
             }
         }
 
-        // 4. UI Rendering Functions
         function switchMainView(view) {
             const shopView = document.getElementById('shop-view');
             const ordersView = document.getElementById('orders-view');
@@ -471,204 +381,149 @@
             if (view === 'shop') {
                 shopView.classList.remove('hidden');
                 ordersView.classList.add('hidden');
-                setCheckoutBarVisibility(Boolean(selectedPackage));
                 shopBtn.className = 'py-2.5 px-4 rounded-xl text-xs font-bold transition-all bg-blue-600 text-white shadow-lg shadow-blue-600/25';
                 ordersBtn.className = 'py-2.5 px-4 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center justify-center gap-2';
             } else {
                 shopView.classList.add('hidden');
                 ordersView.classList.remove('hidden');
-                setCheckoutBarVisibility(false);
                 ordersBtn.className = 'py-2.5 px-4 rounded-xl text-xs font-bold transition-all bg-blue-600 text-white shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2';
                 shopBtn.className = 'py-2.5 px-4 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition-all';
+                renderOrders();
             }
-        }
-
-        function renderPackages() {
-            const grid = document.getElementById('packages-grid');
-            const items = catalog[activeTab];
-            grid.innerHTML = '';
-
-            items.forEach(item => {
-                const isSelected = selectedPackage?.id === item.id;
-                const card = document.createElement('div');
-                card.className = `glass-card p-3.5 cursor-pointer relative flex flex-col justify-between ${isSelected ? 'selected-card' : ''}`;
-                card.onclick = () => selectPackage(item);
-
-                card.innerHTML = `
-                    <div class="flex items-start justify-between mb-2.5">
-                        ${getPackageIconHtml(item)}
-                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-300">${item.badge}</span>
-                    </div>
-                    <div>
-                        <h3 class="text-sm font-bold text-white">${item.title}</h3>
-                        <p class="text-xs font-semibold text-blue-400 mt-1">${item.price}</p>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
-
-            renderCustomAmountBox();
-
-            if (selectedPackage) {
-                document.getElementById('total-price').textContent = selectedPackage.price;
-                setCheckoutBarVisibility(true);
-            } else {
-                setCheckoutBarVisibility(false);
-            }
-        }
-
-        function renderCustomAmountBox() {
-            const box = document.getElementById('custom-amount-box');
-            const input = document.getElementById('custom-amount-input');
-            const label = document.getElementById('custom-amount-label');
-            const rateEl = document.getElementById('custom-unit-rate');
-            const hintEl = document.getElementById('custom-amount-hint');
-            const calcPriceEl = document.getElementById('custom-calculated-price');
-
-            if (!box || !input) return;
-
-            const config = customRates[activeTab];
-            if (!config) {
-                box.classList.add('hidden');
-                input.value = '';
-                calcPriceEl.textContent = formatSom(0);
-                return;
-            }
-
-            box.classList.remove('hidden');
-            label.textContent = config.label;
-            rateEl.textContent = config.rateText;
-            input.placeholder = config.placeholder;
-            hintEl.textContent = config.hint;
-
-            if (selectedPackage?.isCustom && selectedPackage.serviceTab === activeTab) {
-                input.value = selectedPackage.qty;
-                calcPriceEl.textContent = selectedPackage.price;
-            } else {
-                input.value = '';
-                calcPriceEl.textContent = formatSom(0);
-            }
-        }
-
-        function handleCustomAmountInput() {
-            const config = customRates[activeTab];
-            const input = document.getElementById('custom-amount-input');
-            const calcPriceEl = document.getElementById('custom-calculated-price');
-
-            if (!config || !input) return;
-
-            const rawQty = parseInt(input.value, 10);
-            if (!rawQty || rawQty <= 0) {
-                calcPriceEl.textContent = formatSom(0);
-                if (selectedPackage?.isCustom) {
-                    selectedPackage = null;
-                    setCheckoutBarVisibility(false);
-                    // Clear selected highlight from preset cards if any
-                    document.querySelectorAll('#packages-grid > div').forEach(card => {
-                        card.classList.remove('selected-card');
-                    });
-                }
-                return;
-            }
-
-            const totalSom = rawQty * config.unitPrice;
-            const formattedPrice = formatSom(totalSom);
-            calcPriceEl.textContent = formattedPrice;
-
-            selectedPackage = {
-                id: `custom-${activeTab}-${rawQty}`,
-                isCustom: true,
-                serviceTab: activeTab,
-                qty: rawQty,
-                title: `${formatQty(rawQty)} ${config.unitLabel}`,
-                subtitle: config.subtitle,
-                badge: 'Ixtiyoriy',
-                price: formattedPrice,
-                iconType: activeTab === 'gram' ? 'gram' : null,
-                icon: activeTab === 'stars' ? '⭐' : '💎'
-            };
-
-            // Remove selection border from preset cards since custom amount is active
-            document.querySelectorAll('#packages-grid > div').forEach(card => {
-                card.classList.remove('selected-card');
-            });
-
-            document.getElementById('total-price').textContent = formattedPrice;
-            setCheckoutBarVisibility(true);
         }
 
         function switchTab(tab) {
             activeTab = tab;
-            selectedPackage = null;
-            setCheckoutBarVisibility(false);
-
-            // Service card styling
-            document.querySelectorAll('.service-card').forEach(btn => {
-                btn.classList.remove('selected-card');
-                btn.classList.add('glass-card');
-                btn.querySelector('span').classList.replace('text-white', 'text-slate-300');
+            ['gram', 'stars', 'premium'].forEach(t => {
+                const btn = document.getElementById('tab-' + t);
+                if (btn) {
+                    btn.className = t === tab
+                        ? 'service-card pill-tab-active py-2.5 px-3 rounded-full text-sm font-semibold transition-all text-center'
+                        : 'service-card pill-tab-default py-2.5 px-3 rounded-full text-sm font-semibold transition-all text-center';
+                }
             });
-            const activeBtn = document.getElementById(`tab-${tab}`);
-            activeBtn.classList.add('selected-card');
-            activeBtn.classList.remove('glass-card');
-            activeBtn.querySelector('span').classList.replace('text-slate-300', 'text-white');
 
-            // Title update
-            const titles = {
-                premium: 'Telegram Premium obunasi',
-                stars: 'Telegram Stars paketlari',
-                gram: 'Gram kriptovalyuta paketlari'
-            };
-            document.getElementById('section-title').textContent = titles[tab];
+            const customBox = document.getElementById('custom-amount-box');
+            const customInput = document.getElementById('custom-amount-input');
+            const customPrice = document.getElementById('custom-calculated-price');
 
-            if (tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
+            if (customRates[tab]) {
+                const cfg = customRates[tab];
+                customBox.classList.remove('hidden');
+                document.getElementById('custom-amount-label').textContent = cfg.label;
+                document.getElementById('custom-unit-rate').textContent = cfg.rateText;
+                customInput.placeholder = cfg.placeholder;
+                customInput.value = '';
+                customPrice.textContent = '0 UZS';
+            } else {
+                customBox.classList.add('hidden');
+                customInput.value = '';
+            }
+
+            selectedPackage = catalog[tab][0];
             renderPackages();
+            updateSummaryDisplay();
         }
 
-        function selectPackage(item) {
-            selectedPackage = item;
-            if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+        function renderPackages() {
+            const grid = document.getElementById('packages-grid');
+            if (!grid) return;
+
+            const items = catalog[activeTab] || [];
+            grid.innerHTML = items.map(item => {
+                const isSelected = selectedPackage && selectedPackage.id === item.id;
+                return `
+                    <button type="button" onclick="selectPackage('${item.id}')"
+                        class="w-full text-left px-4 py-3.5 transition-all flex items-center justify-between ${isSelected ? 'selected-card' : 'glass-card'}">
+                        <div>
+                            <div class="text-sm font-bold text-white">${item.title}</div>
+                            <div class="text-xs font-mono-price text-slate-400 mt-0.5">${item.price}</div>
+                        </div>
+                        <div class="w-5 h-5 rounded-full border flex items-center justify-center ${isSelected ? 'border-sky-400 bg-sky-500/20' : 'border-white/15'}">
+                            ${isSelected ? '<span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>' : ''}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectPackage(id) {
+            const items = catalog[activeTab] || [];
+            const found = items.find(i => i.id === id);
+            if (!found) return;
+
+            selectedPackage = found;
+            const customInput = document.getElementById('custom-amount-input');
+            const customPrice = document.getElementById('custom-calculated-price');
+            if (customInput) customInput.value = '';
+            if (customPrice) customPrice.textContent = '0 UZS';
+
             renderPackages();
-            setCheckoutBarVisibility(true);
+            updateSummaryDisplay();
+        }
+
+        function handleCustomAmountInput() {
+            const cfg = customRates[activeTab];
+            const input = document.getElementById('custom-amount-input');
+            const priceEl = document.getElementById('custom-calculated-price');
+            if (!cfg || !input || !priceEl) return;
+
+            const amount = parseInt(input.value, 10);
+            if (!amount || amount <= 0) {
+                priceEl.textContent = '0 UZS';
+                selectedPackage = catalog[activeTab][0];
+                renderPackages();
+                updateSummaryDisplay();
+                return;
+            }
+
+            const total = amount * cfg.unitPrice;
+            const formatted = formatUZS(total);
+            priceEl.textContent = formatted;
+
+            selectedPackage = {
+                id: 'custom-' + activeTab,
+                title: `${amount} ${cfg.unitLabel}`,
+                categoryLabel: cfg.categoryLabel,
+                price: formatted,
+                isCustom: true,
+                amount: amount
+            };
+
+            renderPackages();
+            updateSummaryDisplay();
         }
 
         function fillMyUsername() {
-            document.getElementById('recipient-input').value = currentUser;
-            showToast('O‘zingizning username kiritildi', '✅');
+            const input = document.getElementById('recipient-input');
+            if (input) {
+                input.value = '@' + currentUser;
+                showToast('✅', 'O‘zingizning username manzilingiz kiritildi');
+            }
         }
 
-        function selectPayment(method) {
-            selectedPaymentMethod = method;
-            document.querySelectorAll('.pay-method').forEach(btn => {
-                btn.classList.remove('selected-card', 'text-white');
-                btn.classList.add('glass-card', 'text-slate-300');
-            });
-            const selectedBtn = document.getElementById(`pay-${method.toLowerCase()}`);
-            selectedBtn.classList.add('selected-card', 'text-white');
-            selectedBtn.classList.remove('glass-card', 'text-slate-300');
-        }
-
-        // 5. Checkout & Notifications
         function openCheckoutModal() {
-            if (!selectedPackage) {
-                showToast('Avval paketni tanlang yoki miqdor kiriting!', '⚠️');
-                return;
-            }
-            const config = customRates[activeTab];
-            if (selectedPackage.isCustom && config && selectedPackage.qty < config.min) {
-                showToast(`Minimal miqdor: ${config.min} ${config.unitLabel}`, '⚠️');
-                document.getElementById('custom-amount-input')?.focus();
-                return;
-            }
-            const recipient = document.getElementById('recipient-input').value.trim().replace(/^@/, '');
+            const recipientInput = document.getElementById('recipient-input');
+            let recipient = recipientInput ? recipientInput.value.trim() : '';
+
             if (!recipient) {
-                showToast('Iltimos, qabul qiluvchi username kiriting!', '⚠️');
-                document.getElementById('recipient-input').focus();
+                showToast('⚠️', 'Iltimos, avval @username manzilini kiriting');
+                recipientInput?.focus();
+                return;
+            }
+            if (!recipient.startsWith('@')) {
+                recipient = '@' + recipient;
+                recipientInput.value = recipient;
+            }
+
+            const cfg = customRates[activeTab];
+            if (selectedPackage?.isCustom && cfg && selectedPackage.amount < cfg.min) {
+                showToast('⚠️', `Minimal miqdor: ${cfg.min} ${cfg.unitLabel}`);
                 return;
             }
 
-            document.getElementById('modal-item').textContent = `${selectedPackage.title} (${selectedPackage.subtitle})`;
-            document.getElementById('modal-recipient').textContent = '@' + recipient;
+            document.getElementById('modal-item').textContent = `${selectedPackage.categoryLabel} - ${selectedPackage.title}`;
+            document.getElementById('modal-recipient').textContent = recipient;
             document.getElementById('modal-price').textContent = selectedPackage.price;
 
             const modal = document.getElementById('checkout-modal');
@@ -682,68 +537,87 @@
             modal.classList.remove('flex');
         }
 
-        function confirmOrder() {
-            if (!selectedPackage) return;
-            const recipient = document.getElementById('recipient-input').value.trim().replace(/^@/, '');
-            const orderPayload = {
-                service: activeTab,
-                item: `${selectedPackage.title} (${selectedPackage.subtitle})`,
-                price: selectedPackage.price,
-                recipient: '@' + recipient,
-                payment: selectedPaymentMethod,
-                date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        function selectPayment(method) {
+            selectedPaymentMethod = method;
+            const map = {
+                Click: 'pay-click',
+                Payme: 'pay-payme',
+                TON: 'pay-ton'
             };
-
-            ordersHistory.unshift(orderPayload);
-            updateOrdersUI();
-            closeCheckoutModal();
-            showToast(`${selectedPaymentMethod} orqali buyurtma yaratildi!`, '🚀');
-
-            // Send data back to Telegram Bot if opened via WebApp
-            if (tg && typeof tg.sendData === 'function') {
-                setTimeout(() => {
-                    try {
-                        tg.sendData(JSON.stringify(orderPayload));
-                    } catch (err) {
-                        console.log('Order Payload:', orderPayload);
-                    }
-                }, 900);
-            }
+            Object.entries(map).forEach(([key, elId]) => {
+                const el = document.getElementById(elId);
+                if (el) {
+                    el.className = key === method
+                        ? 'pay-method selected-card py-3 px-2 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5'
+                        : 'pay-method glass-card py-3 px-2 rounded-xl text-xs font-bold text-slate-300 flex items-center justify-center gap-1.5';
+                }
+            });
         }
 
-        function updateOrdersUI() {
+        function confirmOrder() {
+            const recipient = document.getElementById('recipient-input').value.trim();
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+
+            ordersHistory.unshift({
+                id: '#' + Math.floor(100000 + Math.random() * 900000),
+                item: `${selectedPackage.categoryLabel} - ${selectedPackage.title}`,
+                recipient: recipient,
+                price: selectedPackage.price,
+                payment: selectedPaymentMethod,
+                time: timeStr
+            });
+
             document.getElementById('orders-count').textContent = ordersHistory.length;
+            closeCheckoutModal();
+            showToast('🎉', `Buyurtma qabul qilindi (${selectedPaymentMethod})`);
+        }
+
+        function renderOrders() {
             const list = document.getElementById('orders-list');
-            list.innerHTML = ordersHistory.map(o => `
-                <div class="glass-card p-4 flex items-center justify-between">
-                    <div>
-                        <h4 class="text-sm font-bold text-white">${o.item}</h4>
-                        <span class="text-xs text-slate-400">${o.recipient} • ${o.payment} (${o.date})</span>
+            if (!list) return;
+
+            if (ordersHistory.length === 0) {
+                list.innerHTML = `
+                    <div class="glass-card p-8 text-center space-y-2">
+                        <div class="text-3xl">📦</div>
+                        <h3 class="text-sm font-bold text-white">Hozircha buyurtmalar yo‘q</h3>
+                        <p class="text-xs text-slate-400">Do‘kon bo‘limidan o‘zingizga kerakli xizmatni tanlab xarid qilishingiz mumkin.</p>
                     </div>
-                    <div class="text-right">
-                        <span class="text-xs font-bold text-emerald-400 block">${o.price}</span>
-                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400">Kutilmoqda</span>
+                `;
+                return;
+            }
+
+            list.innerHTML = ordersHistory.map(order => `
+                <div class="glass-card p-4 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-white">${order.item}</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-medium">Jarayonda</span>
                     </div>
+                    <div class="flex items-center justify-between text-xs text-slate-400">
+                        <span>${order.recipient} • ${order.payment}</span>
+                        <span class="font-mono-price text-slate-200 font-semibold">${order.price}</span>
+                    </div>
+                    <div class="text-[10px] text-slate-500">${order.id} • ${order.time}</div>
                 </div>
             `).join('');
         }
 
-        let toastTimeout;
-        function showToast(message, icon = 'ℹ️') {
-            const toast = document.getElementById('toast-box');
-            document.getElementById('toast-text').textContent = message;
+        let toastTimer = null;
+        function showToast(icon, message) {
+            const box = document.getElementById('toast-box');
             document.getElementById('toast-icon').textContent = icon;
-            toast.classList.remove('hidden');
+            document.getElementById('toast-text').textContent = message;
+            box.classList.remove('hidden');
 
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
             }, 3000);
         }
 
-        // Initial Render
-        setCheckoutBarVisibility(false);
-        renderPackages();
+        // Initial render with GRAM as the first active tab
+        switchTab('gram');
     </script>
 </body>
 </html>
