@@ -35,18 +35,19 @@
             overflow-x: hidden;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
-            padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+            padding-top: 0;
             padding-bottom: calc(95px + var(--tg-safe-area-inset-bottom, 0px));
         }
 
-        /* Header */
+        /* Header - anchored at top: 0 to cover full status bar & Telegram safe area */
         .app-header {
             position: sticky;
-            top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+            top: 0;
             z-index: 40;
-            background: rgba(15, 17, 26, 0.88);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
+            padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+            background: rgba(15, 17, 26, 0.96);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
             border-bottom: 1px solid var(--border-color);
         }
 
@@ -86,21 +87,23 @@
 <body class="antialiased">
 
     <!-- Header -->
-    <header class="app-header px-4 py-3.5 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-500 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
-                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                </svg>
+    <header class="app-header">
+        <div class="max-w-md mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-500 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold tracking-tight leading-none">Needeasy</h1>
+                    <span class="text-[11px] text-slate-400">Tezkor raqamli xizmatlar</span>
+                </div>
             </div>
-            <div>
-                <h1 class="text-base font-bold tracking-tight leading-none">Needeasy</h1>
-                <span class="text-[11px] text-slate-400">Tezkor raqamli xizmatlar</span>
+            <div id="user-badge" class="flex items-center gap-2 bg-white/5 border border-white/10 px-3 py-1.5 rounded-full">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="tg-username" class="text-xs font-medium text-slate-200">@foydalanuvchi</span>
             </div>
-        </div>
-        <div id="user-badge" class="flex items-center gap-2 bg-white/5 border border-white/10 px-3 py-1.5 rounded-full">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span id="tg-username" class="text-xs font-medium text-slate-200">@foydalanuvchi</span>
         </div>
     </header>
 
