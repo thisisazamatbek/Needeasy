@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TG Store — Premium, Stars & Gram</title>
+  
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            tg: {
+              bg: 'var(--tg-theme-bg-color, #0b0f17)',
+              secondary: 'var(--tg-theme-secondary-bg-color, #131a26)',
+              text: 'var(--tg-theme-text-color, #f8fafc)',
+              hint: 'var(--tg-theme-hint-color, #94a3b8)',
+              link: 'var(--tg-theme-link-color, #38bdf8)',
+              button: 'var(--tg-theme-button-color, #2563eb)',
+              buttonText: 'var(--tg-theme-button-text-color, #ffffff)',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom scrollbar & Telegram theme smooth integration */
+    :root {
+      --tg-theme-bg-color: #0b0f17;
+      --tg-theme-secondary-bg-color: #131a26;
+      --tg-theme-text-color: #f8fafc;
+      --tg-theme-hint-color: #94a3b8;
+      --tg-theme-button-color: #3b82f6;
+      --tg-theme-button-text-color: #ffffff;
+    }
+
+    body {
+      background-color: var(--tg-theme-bg-color);
+      color: var(--tg-theme-text-color);
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.015) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+    }
+
+    .card-selected {
+      border-color: #38bdf8 !important;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.14) 0%, rgba(59, 130, 246, 0.05) 100%) !important;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.15);
+    }
+
+    .premium-gradient {
+      background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+    }
+
+    .stars-gradient {
+      background: linear-gradient(135deg, #f59e0b 0%, #eab308 100%);
+    }
+
+    .gram-gradient {
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+    }
+
+    /* Bottom sheet slide animation */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .animate-slide-up {
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+
+    /* Hide number input arrows */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28 select-none">
+
+  <!-- Top App Container -->
+  <div class="max-w-md mx-auto px-4 pt-4">
+
+    <!-- Header: User Profile & TON Wallet Connect -->
+    <header class="flex items-center justify-between gap-2 mb-5">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="user-avatar" class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-bold text-white text-sm shrink-0 shadow-md">
+          F
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 id="user-greeting" class="text-sm font-bold truncate">Salom, Foydalanuvchi</h1>
+            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-500/15 text-sky-400 border border-sky-500/20">
+              PRO
+            </span>
+          </div>
+          <p id="user-sub" class="text-xs text-slate-400 truncate">@foydalanuvchi</p>
+        </div>
+      </div>
+
+      <!-- TON Connect & Orders Action -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="wallet-btn" onclick="openWalletModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 border border-sky-500/30 transition active:scale-95">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+          </svg>
+          <span id="wallet-btn-text">TON Hamyon</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Navigation Switch: Do'kon / Buyurtmalarim -->
+    <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-900/90 border border-white/10 mb-5">
+      <button id="nav-shop" onclick="switchMainView('shop')" class="py-2.5 rounded-xl text-xs font-bold transition-all bg-blue-600 text-white shadow-lg shadow-blue-600/25">
+        Do‘kon
+      </button>
+      <button id="nav-orders" onclick="switchMainView('orders')" class="py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center justify-center gap-1.5">
+        <span>Buyurtmalarim</span>
+        <span id="orders-badge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-white/10 text-slate-200">0</span>
+      </button>
+    </div>
+
+    <!-- ==================== SHOP VIEW ==================== -->
+    <main id="view-shop" class="space-y-5 animate-fade-in">
+
+      <!-- Category Filter Pills -->
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="selectCategory('premium')" id="tab-premium" class="category-pill flex flex-col items-center justify-center p-3 rounded-2xl border transition-all active:scale-95 card-selected">
+          <div class="w-8 h-8 rounded-xl premium-gradient flex items-center justify-center mb-1.5 shadow-md">
+            <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L14.8 8.8L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.8L12 2Z"/>
+            </svg>
+          </div>
+          <span class="text-xs font-bold">Premium</span>
+        </button>
+
+        <button onclick="selectCategory('stars')" id="tab-stars" class="category-pill flex flex-col items-center justify-center p-3 rounded-2xl glass-card transition-all active:scale-95">
+          <div class="w-8 h-8 rounded-xl stars-gradient flex items-center justify-center mb-1.5 shadow-md">
+            <svg class="w-4 h-4 text-slate-950" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 1.5l3.09 6.26L22 8.77l-5 4.87 1.18 6.88L12 17.27l-6.18 3.25L7 13.64 2 8.77l6.91-1.01L12 1.5z"/>
+            </svg>
+          </div>
+          <span class="text-xs font-bold">Stars</span>
+        </button>
+
+        <button onclick="selectCategory('gram')" id="tab-gram" class="category-pill flex flex-col items-center justify-center p-3 rounded-2xl glass-card transition-all active:scale-95">
+          <div class="w-8 h-8 rounded-xl gram-gradient flex items-center justify-center mb-1.5 shadow-md">
+            <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="12 2 22 8.5 12 22 2 8.5 12 2"/>
+              <line x1="12" y1="22" x2="12" y2="8.5"/>
+              <polyline points="22 8.5 12 8.5 2 8.5"/>
+            </svg>
+          </div>
+          <span class="text-xs font-bold">Gram</span>
+        </button>
+      </div>
+
+      <!-- Recipient Input Box -->
+      <section class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <label id="recipient-label" for="recipient-input" class="text-xs font-semibold text-slate-300">
+            Qabul qiluvchi (@username)
+          </label>
+          <button onclick="fillMyRecipient()" class="text-xs font-semibold text-sky-400 hover:text-sky-300 bg-sky-500/10 px-2.5 py-1 rounded-lg transition active:scale-95">
+            O‘zimga
+          </button>
+        </div>
+
+        <div class="relative flex items-center">
+          <input
+            id="recipient-input"
+            type="text"
+            placeholder="@username kiriting"
+            oninput="validateRecipient()"
+            class="w-full bg-slate-950/70 border border-white/10 focus:border-sky-500 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none transition"
+          />
+          <button id="clear-recipient" onclick="clearRecipient()" class="hidden absolute right-3 text-slate-400 hover:text-white p-1">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <p id="recipient-hint" class="text-[11px] text-slate-400 mt-1.5">
+          Obuna yoki Stars yuboriladigan Telegram foydalanuvchi nomi.
+        </p>
+      </section>
+
+      <!-- Packages Grid Header -->
+      <div class="flex items-center justify-between">
+        <h2 id="section-title" class="text-sm font-bold text-slate-200">Telegram Premium tariflari</h2>
+        <span id="rate-info" class="text-[11px] text-slate-400">1 USD ≈ 12 850 UZS</span>
+      </div>
+
+      <!-- Packages Container -->
+      <div id="packages-grid" class="grid grid-cols-1 gap-2.5">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- Custom Amount Input (Visible for Stars & Gram) -->
+      <div id="custom-amount-box" class="hidden glass-card rounded-2xl p-4">
+        <label for="custom-amount-input" id="custom-amount-label" class="block text-xs font-semibold text-slate-300 mb-2">
+          Boshqa miqdor kiriting
+        </label>
+        <div class="flex items-center gap-2">
+          <input
+            id="custom-amount-input"
+            type="number"
+            min="1"
+            placeholder="Masalan: 750"
+            oninput="handleCustomAmount(this.value)"
+            class="w-full bg-slate-950/70 border border-white/10 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition"
+          />
+          <span id="custom-unit-badge" class="px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-300 shrink-0">
+            STARS
+          </span>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- ==================== ORDERS VIEW ==================== -->
+    <section id="view-orders" class="hidden space-y-3 animate-fade-in">
+      <div class="flex items-center justify-between mb-1">
+        <h2 class="text-sm font-bold text-slate-200">Xaridlar tarixi</h2>
+        <button onclick="clearOrderHistory()" id="clear-orders-btn" class="text-xs text-rose-400 hover:text-rose-300 hidden">
+          Tozalash
+        </button>
+      </div>
+      <div id="orders-list" class="space-y-2.5">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Sticky Bottom Action Bar (Shop View Only) -->
+  <div id="bottom-checkout-bar" class="fixed bottom-0 inset-x-0 bg-slate-950/90 backdrop-blur-xl border-t border-white/10 p-4 z-30">
+    <div class="max-w-md mx-auto flex items-center justify-between gap-3">
+      <div>
+        <div class="text-[11px] text-slate-400" id="summary-item-name">Telegram Premium (3 oy)</div>
+        <div class="text-base font-extrabold text-white" id="summary-item-price">165 000 UZS</div>
+      </div>
+      <button onclick="openCheckoutModal()" class="px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-lg shadow-blue-600/30 transition active:scale-95 flex items-center gap-2">
+        <span>Sotib olish</span>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== CHECKOUT BOTTOM SHEET MODAL ==================== -->
+  <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center">
+    <div class="w-full max-w-md bg-[#111827] border-t border-white/15 rounded-t-3xl p-5 animate-slide-up">
+      <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-4"></div>
+      
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-extrabold text-white">Buyurtmani tasdiqlash</h3>
+        <button onclick="closeCheckoutModal()" class="p-1.5 rounded-xl bg-white/5 text-slate-400 hover:text-white">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Order Summary Details -->
+      <div class="glass-card rounded-2xl p-3.5 space-y-2.5 mb-4 text-xs">
+        <div class="flex justify-between">
+          <span class="text-slate-400">Mahsulot:</span>
+          <span id="modal-product" class="font-bold text-white">Telegram Premium (3 oy)</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Qabul qiluvchi:</span>
+          <span id="modal-recipient" class="font-semibold text-sky-400 truncate max-w-[190px]">@username</span>
+        </div>
+        <div class="border-t border-white/10 pt-2 flex justify-between items-center">
+          <span class="text-slate-400">To‘lov summasi:</span>
+          <div class="text-right">
+            <div id="modal-price-uzs" class="text-sm font-extrabold text-white">165 000 UZS</div>
+            <div id="modal-price-crypto" class="text-[11px] text-slate-400">$12.84 • 2.42 TON</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Method Selector -->
+      <div class="mb-5">
+        <label class="block text-xs font-semibold text-slate-300 mb-2">To‘lov usulini tanlang</label>
+        <div class="grid grid-cols-2 gap-2" id="payment-methods">
+          <button onclick="selectPaymentMethod('click')" data-method="click" class="pay-method-btn p-3 rounded-xl border text-left transition card-selected">
+            <div class="text-xs font-bold text-white">Click / Uzcard</div>
+            <div class="text-[10px] text-slate-400">Komissiyasiz • UZS</div>
+          </button>
+          <button onclick="selectPaymentMethod('payme')" data-method="payme" class="pay-method-btn p-3 rounded-xl glass-card text-left transition">
+            <div class="text-xs font-bold text-white">Payme / Humo</div>
+            <div class="text-[10px] text-slate-400">Tezkor to‘lov • UZS</div>
+          </button>
+          <button onclick="selectPaymentMethod('ton')" data-method="ton" class="pay-method-btn p-3 rounded-xl glass-card text-left transition">
+            <div class="text-xs font-bold text-sky-400">TON Wallet</div>
+            <div class="text-[10px] text-slate-400">Tonkeeper / MyTonWallet</div>
+          </button>
+          <button onclick="selectPaymentMethod('stars')" data-method="stars" class="pay-method-btn p-3 rounded-xl glass-card text-left transition">
+            <div class="text-xs font-bold text-amber-400">Telegram Stars</div>
+            <div class="text-[10px] text-slate-400">Ichki XTR balansi</div>
+          </button>
+        </div>
+      </div>
+
+      <button id="confirm-pay-btn" onclick="processPurchase()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-blue-600/25 transition active:scale-98 flex items-center justify-center gap-2">
+        <span>To‘lovni amalga oshirish</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== TON WALLET MODAL ==================== -->
+  <div id="wallet-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center">
+    <div class="w-full max-w-md bg-[#111827] border-t border-white/15 rounded-t-3xl p-5 animate-slide-up">
+      <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-white">TON Hamyon (TON Connect)</h3>
+        <button onclick="closeWalletModal()" class="p-1.5 rounded-xl bg-white/5 text-slate-400 hover:text-white">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400 mb-4">
+        Gram coin sotib olish yoki TON orqali to‘lash uchun TON hamyon manzilingizni ulang.
+      </p>
+
+      <div class="space-y-3 mb-4">
+        <input
+          id="ton-address-input"
+          type="text"
+          placeholder="UQ... yoki EQ... TON manzil"
+          class="w-full bg-slate-950 border border-white/10 focus:border-sky-500 rounded-xl px-3.5 py-3 text-xs text-white placeholder-slate-500 outline-none"
+        />
+        <button onclick="simulateTonConnect()" class="w-full py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 border border-sky-500/30 text-xs font-bold transition">
+          Tonkeeper orqali avtomatik ulash (Demo)
+        </button>
+      </div>
+
+      <div class="flex gap-2">
+        <button id="disconnect-wallet-btn" onclick="disconnectWallet()" class="hidden flex-1 py-3 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-bold">
+          Uzish
+        </button>
+        <button onclick="saveWalletAddress()" class="flex-1 py-3 rounded-xl bg-blue-600 text-white text-xs font-bold">
+          Saqlash
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-white/15 text-xs font-semibold text-white shadow-2xl backdrop-blur-md">
+  </div>
+
+  <script>
+    // ==================== STATE & CATALOG DATA ====================
+    const RATES = {
+      USD_TO_UZS: 12850,
+      TON_TO_USD: 5.30,
+      STAR_PRICE_UZS: 260,
+      GRAM_PRICE_UZS: 420
+    };
+
+    const CATALOG = {
+      premium: [
+        { id: 'prem_3', title: 'Telegram Premium — 3 oy', badge: 'Ommabop', uzs: 165000, desc: '3 oylik rasmiy obuna sovg‘a sifatida' },
+        { id: 'prem_6', title: 'Telegram Premium — 6 oy', badge: '-12% tejash', uzs: 290000, desc: '6 oylik uzluksiz Premium imkoniyatlar' },
+        { id: 'prem_12', title: 'Telegram Premium — 12 oy', badge: 'Eng foydali', uzs: 510000, desc: '1 yillik maksimal chegirmali obuna' }
+      ],
+      stars: [
+        { id: 'stars_50', title: '50 Telegram Stars', badge: 'Boshlang‘ich', amount: 50, uzs: 13000, desc: 'Mini ilovalar va reaksiyalar uchun' },
+        { id: 'stars_100', title: '100 Telegram Stars', badge: 'Tezkor', amount: 100, uzs: 26000, desc: 'Hisobga soniyalar ichida tushadi' },
+        { id: 'stars_250', title: '250 Telegram Stars', badge: 'Ommabop', amount: 250, uzs: 64000, desc: 'Kontent va hadyalar uchun qulay' },
+        { id: 'stars_500', title: '500 Telegram Stars', badge: '-3% bonus', amount: 500, uzs: 126000, desc: 'Katta hajmli raqamli xaridlar uchun' },
+        { id: 'stars_1000', title: '1 000 Telegram Stars', badge: 'VIP paket', amount: 1000, uzs: 248000, desc: 'Eng arzon 1 Star narxi' }
+      ],
+      gram: [
+        { id: 'gram_10', title: '10 GRAM', badge: 'TON Jetton', amount: 10, uzs: 4200, desc: 'TON tarmog‘i orqali tezkor o‘tkazma' },
+        { id: 'gram_50', title: '50 GRAM', badge: 'Standart', amount: 50, uzs: 21000, desc: 'Komissiyasiz hamyonga o‘tkaziladi' },
+        { id: 'gram_100', title: '100 GRAM', badge: 'Ommabop', amount: 100, uzs: 41500, desc: 'TON ekotizimidagi mashhur token' },
+        { id: 'gram_500', title: '500 GRAM', badge: 'Investor', amount: 500, uzs: 205000, desc: 'Katta hajmdagi tezkor tranzaksiya' }
+      ]
+    };
+
+    let state = {
+      category: 'premium',
+      selectedItem: CATALOG.premium[0],
+      paymentMethod: 'click',
+      tonAddress: localStorage.getItem('tg_shop_ton_wallet') || '',
+      orders: JSON.parse(localStorage.getItem('tg_shop_orders') || '[]'),
+      tgUser: null
+    };
+
+    // ==================== TELEGRAM WEBAPP INIT ====================
+    const tg = window.Telegram?.WebApp;
+
+    function initTelegram() {
+      if (tg) {
+        tg.ready();
+        tg.expand();
+        if (tg.setHeaderColor) {
+          tg.setHeaderColor('#0b0f17');
+        }
+        const user = tg.initDataUnsafe?.user;
+        if (user) {
+          state.tgUser = user;
+          const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ');
+          document.getElementById('user-greeting').textContent = `Salom, ${fullName}`;
+          document.getElementById('user-sub').textContent = user.username ? `@${user.username}` : `ID: ${user.id}`;
+          document.getElementById('user-avatar').textContent = (user.first_name || 'F')[0].toUpperCase();
+        }
+      }
+      updateWalletUI();
+      renderPackages();
+      renderOrders();
+    }
+
+    // ==================== NAVIGATION & CATEGORY LOGIC ====================
+    function switchMainView(view) {
+      const shopView = document.getElementById('view-shop');
+      const ordersView = document.getElementById('view-orders');
+      const bottomBar = document.getElementById('bottom-checkout-bar');
+      const navShop = document.getElementById('nav-shop');
+      const navOrders = document.getElementById('nav-orders');
+
+      if (view === 'shop') {
+        shopView.classList.remove('hidden');
+        ordersView.classList.add('hidden');
+        bottomBar.classList.remove('hidden');
+        navShop.className = 'py-2.5 rounded-xl text-xs font-bold transition-all bg-blue-600 text-white shadow-lg shadow-blue-600/25';
+        navOrders.className = 'py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white flex items-center justify-center gap-1.5';
+      } else {
+        shopView.classList.add('hidden');
+        ordersView.classList.remove('hidden');
+        bottomBar.classList.add('hidden');
+        navOrders.className = 'py-2.5 rounded-xl text-xs font-bold transition-all bg-blue-600 text-white shadow-lg shadow-blue-600/25 flex items-center justify-center gap-1.5';
+        navShop.className = 'py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white';
+        renderOrders();
+      }
+      haptic('light');
+    }
+
+    function selectCategory(category) {
+      state.category = category;
+      state.selectedItem = CATALOG[category][0];
+
+      // Update pill highlights
+      document.querySelectorAll('.category-pill').forEach(el => {
+        el.classList.remove('card-selected');
+        el.classList.add('glass-card');
+      });
+      const activePill = document.getElementById(`tab-${category}`);
+      activePill.classList.remove('glass-card');
+      activePill.classList.add('card-selected');
+
+      // Update recipient input labels & placeholders
+      const label = document.getElementById('recipient-label');
+      const input = document.getElementById('recipient-input');
+      const hint = document.getElementById('recipient-hint');
+      const sectionTitle = document.getElementById('section-title');
+      const customBox = document.getElementById('custom-amount-box');
+      const customUnit = document.getElementById('custom-unit-badge');
+      const customInput = document.getElementById('custom-amount-input');
+
+      customInput.value = '';
+
+      if (category === 'gram') {
+        label.textContent = 'Qabul qiluvchi TON hamyon manzili';
+        input.placeholder = 'UQ... yoki EQ... manzil kiriting';
+        hint.textContent = 'GRAM tokenlari yuboriladigan TON tarmog‘i hamyoni.';
+        sectionTitle.textContent = 'Gram Coin paketlari';
+        customBox.classList.remove('hidden');
+        customUnit.textContent = 'GRAM';
+        customInput.placeholder = 'Masalan: 250';
+        if (state.tonAddress && !input.value.startsWith('UQ') && !input.value.startsWith('EQ')) {
+          input.value = state.tonAddress;
+        }
+      } else {
+        label.textContent = 'Qabul qiluvchi (@username)';
+        input.placeholder = '@username kiriting';
+        hint.textContent = category === 'premium'
+          ? 'Telegram Premium faollashtiriladigan foydalanuvchi nomi.'
+          : 'Telegram Stars yuboriladigan foydalanuvchi nomi.';
+        sectionTitle.textContent = category === 'premium' ? 'Telegram Premium tariflari' : 'Telegram Stars paketlari';
+        if (category === 'premium') {
+          customBox.classList.add('hidden');
+        } else {
+          customBox.classList.remove('hidden');
+          customUnit.textContent = 'STARS';
+          customInput.placeholder = 'Masalan: 750';
+        }
+        if (input.value.startsWith('UQ') || input.value.startsWith('EQ')) {
+          input.value = state.tgUser?.username ? `@${state.tgUser.username}` : '';
+        }
+      }
+
+      validateRecipient();
+      renderPackages();
+      updateBottomSummary();
+      haptic('selection');
+    }
+
+    function renderPackages() {
+      const grid = document.getElementById('packages-grid');
+      const items = CATALOG[state.category];
+
+      grid.innerHTML = items.map(item => {
+        const isSelected = state.selectedItem.id === item.id;
+        const usd = (item.uzs / RATES.USD_TO_UZS).toFixed(2);
+        return `
+          <div onclick="choosePackage('${item.id}')" class="p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 active:scale-[0.99] ${isSelected ? 'card-selected' : 'glass-card hover:border-white/20'}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-white truncate">${item.title}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white/10 text-sky-300 shrink-0">${item.badge}</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5 truncate">${item.desc}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-extrabold text-white">${formatUZS(item.uzs)}</div>
+              <div class="text-[11px] text-slate-400">≈ $${usd}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function choosePackage(id) {
+      const found = CATALOG[state.category].find(i => i.id === id);
+      if (!found) return;
+      state.selectedItem = found;
+      document.getElementById('custom-amount-input').value = '';
+      renderPackages();
+      updateBottomSummary();
+      haptic('selection');
+    }
+
+    function handleCustomAmount(rawVal) {
+      const amount = parseInt(rawVal, 10);
+      if (!amount || amount <= 0) {
+        state.selectedItem = CATALOG[state.category][0];
+        renderPackages();
+        updateBottomSummary();
+        return;
+      }
+
+      // Deselect preset cards
+      document.querySelectorAll('#packages-grid > div').forEach(card => {
+        card.classList.remove('card-selected');
+        card.classList.add('glass-card');
+      });
+
+      if (state.category === 'stars') {
+        state.selectedItem = {
+          id: `custom_stars_${amount}`,
+          title: `${amount.toLocaleString('uz-UZ')} Telegram Stars`,
+          amount,
+          uzs: amount * RATES.STAR_PRICE_UZS
+        };
+      } else if (state.category === 'gram') {
+        state.selectedItem = {
+          id: `custom_gram_${amount}`,
+          title: `${amount.toLocaleString('uz-UZ')} GRAM`,
+          amount,
+          uzs: amount * RATES.GRAM_PRICE_UZS
+        };
+      }
+      updateBottomSummary();
+    }
+
+    function updateBottomSummary() {
+      document.getElementById('summary-item-name').textContent = state.selectedItem.title;
+      document.getElementById('summary-item-price').textContent = formatUZS(state.selectedItem.uzs);
+    }
+
+    // ==================== RECIPIENT VALIDATION ====================
+    function fillMyRecipient() {
+      const input = document.getElementById('recipient-input');
+      if (state.category === 'gram') {
+        if (state.tonAddress) {
+          input.value = state.tonAddress;
+          showToast('Ulangan TON hamyon manzili kiritildi');
+        } else {
+          openWalletModal();
+          showToast('Avval TON hamyoningizni ulang');
+          return;
+        }
+      } else {
+        if (state.tgUser?.username) {
+          input.value = `@${state.tgUser.username}`;
+        } else {
+          input.value = '@mening_profilim';
+        }
+        showToast('Sizning profilingiz tanlandi');
+      }
+      validateRecipient();
+      haptic('light');
+    }
+
+    function clearRecipient() {
+      const input = document.getElementById('recipient-input');
+      input.value = '';
+      validateRecipient();
+    }
+
+    function validateRecipient() {
+      const input = document.getElementById('recipient-input');
+      const clearBtn = document.getElementById('clear-recipient');
+      const val = input.value.trim();
+
+      if (val.length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
+      if (state.category !== 'gram' && val.length > 0 && !val.startsWith('@') && !val.startsWith('UQ') && !val.startsWith('EQ')) {
+        input.value = '@' + val.replace(/^@+/, '');
+      }
+    }
+
+    function isRecipientValid(val) {
+      if (!val) return false;
+      if (state.category === 'gram') {
+        return /^(UQ|EQ)[A-Za-z0-9_-]{10,}$/.test(val);
+      }
+      return /^@[a-zA-Z0-9_]{4,32}$/.test(val);
+    }
+
+    // ==================== CHECKOUT & PURCHASE SIMULATION ====================
+    function openCheckoutModal() {
+      const recipient = document.getElementById('recipient-input').value.trim();
+
+      if (!isRecipientValid(recipient)) {
+        const msg = state.category === 'gram'
+          ? 'Iltimos, to‘g‘ri TON hamyon manzilini kiriting (UQ... yoki EQ...)'
+          : 'Iltimos, to‘g‘ri Telegram @username kiriting (kamida 4 belgi)';
+        showToast(msg);
+        document.getElementById('recipient-input').focus();
+        haptic('error');
+        return;
+      }
+
+      const uzs = state.selectedItem.uzs;
+      const usd = (uzs / RATES.USD_TO_UZS).toFixed(2);
+      const ton = (parseFloat(usd) / RATES.TON_TO_USD).toFixed(2);
+
+      document.getElementById('modal-product').textContent = state.selectedItem.title;
+      document.getElementById('modal-recipient').textContent = recipient;
+      document.getElementById('modal-price-uzs').textContent = formatUZS(uzs);
+      document.getElementById('modal-price-crypto').textContent = `$${usd} • ${ton} TON`;
+
+      document.getElementById('checkout-modal').classList.remove('hidden');
+      haptic('medium');
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+    }
+
+    function selectPaymentMethod(method) {
+      state.paymentMethod = method;
+      document.querySelectorAll('.pay-method-btn').forEach(btn => {
+        if (btn.dataset.method === method) {
+          btn.classList.remove('glass-card');
+          btn.classList.add('card-selected');
+        } else {
+          btn.classList.remove('card-selected');
+          btn.classList.add('glass-card');
+        }
+      });
+      haptic('selection');
+    }
+
+    function processPurchase() {
+      const btn = document.getElementById('confirm-pay-btn');
+      const originalHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10"/></svg><span>Tranzaksiya bajarilmoqda...</span>`;
+
+      setTimeout(() => {
+        const recipient = document.getElementById('recipient-input').value.trim();
+        const newOrder = {
+          id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+          category: state.category,
+          title: state.selectedItem.title,
+          recipient,
+          uzs: state.selectedItem.uzs,
+          method: state.paymentMethod.toUpperCase(),
+          status: 'Bajarildi',
+          date: new Date().toLocaleString('uz-UZ', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          })
+        };
+
+        state.orders.unshift(newOrder);
+        localStorage.setItem('tg_shop_orders', JSON.stringify(state.orders));
+
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+        closeCheckoutModal();
+        renderOrders();
+        showToast(`✅ ${newOrder.title} muvaffaqiyatli yuborildi!`);
+        haptic('success');
+        switchMainView('orders');
+      }, 950);
+    }
+
+    // ==================== ORDERS RENDERING ====================
+    function renderOrders() {
+      const list = document.getElementById('orders-list');
+      const badge = document.getElementById('orders-badge');
+      const clearBtn = document.getElementById('clear-orders-btn');
+
+      badge.textContent = state.orders.length;
+      if (state.orders.length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+
+      if (state.orders.length === 0) {
+        list.innerHTML = `
+          <div class="glass-card rounded-2xl p-8 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center mx-auto mb-3 text-slate-400">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
+              </svg>
+            </div>
+            <div class="text-sm font-bold text-slate-200">Hozircha buyurtmalar yo‘q</div>
+            <p class="text-xs text-slate-400 mt-1">Do‘kondan Premium, Stars yoki Gram xarid qiling.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = state.orders.map(order => `
+        <div class="glass-card rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-white">${order.title}</div>
+              <div class="text-[11px] text-sky-400 mt-0.5 break-all">Qabul qiluvchi: ${order.recipient}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 shrink-0">
+              ${order.status}
+            </span>
+          </div>
+          <div class="border-t border-white/10 pt-2 flex items-center justify-between text-[11px] text-slate-400">
+            <span>${order.id} • ${order.method}</span>
+            <span class="font-bold text-slate-200">${formatUZS(order.uzs)}</span>
+          </div>
+          <div class="text-[10px] text-slate-500 text-right">${order.date}</div>
+        </div>
+      `).join('');
+    }
+
+    function clearOrderHistory() {
+      state.orders = [];
+      localStorage.removeItem('tg_shop_orders');
+      renderOrders();
+      showToast('Buyurtmalar tarixi tozalandi');
+    }
+
+    // ==================== TON WALLET MODAL ====================
+    function openWalletModal() {
+      document.getElementById('ton-address-input').value = state.tonAddress;
+      const disconnectBtn = document.getElementById('disconnect-wallet-btn');
+      if (state.tonAddress) {
+        disconnectBtn.classList.remove('hidden');
+      } else {
+        disconnectBtn.classList.add('hidden');
+      }
+      document.getElementById('wallet-modal').classList.remove('hidden');
+    }
+
+    function closeWalletModal() {
+      document.getElementById('wallet-modal').classList.add('hidden');
+    }
+
+    function simulateTonConnect() {
+      const demoAddr = 'UQBvI0aFLnw2QbZgjMPCLRdtRHxhUyinQudg6sdiohIwg5jL';
+      document.getElementById('ton-address-input').value = demoAddr;
+      showToast('Demo Tonkeeper hamyon manzili tayyor');
+    }
+
+    function saveWalletAddress() {
+      const addr = document.getElementById('ton-address-input').value.trim();
+      if (!/^(UQ|EQ)[A-Za-z0-9_-]{10,}$/.test(addr)) {
+        showToast('TON manzili UQ... yoki EQ... bilan boshlanishi kerak');
+        return;
+      }
+      state.tonAddress = addr;
+      localStorage.setItem('tg_shop_ton_wallet', addr);
+      updateWalletUI();
+      closeWalletModal();
+      showToast('TON hamyon muvaffaqiyatli ulandi');
+      if (state.category === 'gram') {
+        document.getElementById('recipient-input').value = addr;
+        validateRecipient();
+      }
+    }
+
+    function disconnectWallet() {
+      state.tonAddress = '';
+      localStorage.removeItem('tg_shop_ton_wallet');
+      updateWalletUI();
+      closeWalletModal();
+      showToast('TON hamyon uzildi');
+    }
+
+    function updateWalletUI() {
+      const btnText = document.getElementById('wallet-btn-text');
+      if (state.tonAddress) {
+        btnText.textContent = `${state.tonAddress.slice(0, 4)}...${state.tonAddress.slice(-4)}`;
+      } else {
+        btnText.textContent = 'TON Hamyon';
+      }
+    }
+
+    // ==================== HELPERS ====================
+    function formatUZS(amount) {
+      return amount.toLocaleString('uz-UZ') + ' UZS';
+    }
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function haptic(type) {
+      if (!tg?.HapticFeedback) return;
+      if (type === 'selection') tg.HapticFeedback.selectionChanged();
+      else if (type === 'success' || type === 'error') tg.HapticFeedback.notificationOccurred(type);
+      else tg.HapticFeedback.impactOccurred(type || 'light');
+    }
+
+    // Boot application
+    window.addEventListener('DOMContentLoaded', initTelegram);
+  </script>
+</body>
+</html>
