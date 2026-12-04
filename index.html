@@ -1406,14 +1406,20 @@
         }
 
         function getCurrentTgUserId() {
-            const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-            return u && u.id ? String(u.id) : null;
+            try {
+                const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+                return u && u.id ? String(u.id).trim() : null;
+            } catch (e) {
+                return null;
+            }
         }
 
         function openAdminLoginModal() {
             if (adminOwner) {
                 const currentId = getCurrentTgUserId();
-                if (!currentId || currentId !== String(adminOwner)) {
+                // Agar Telegram ID aniqlansa va u belgilangan egasinikiga mos kelmasa bloklaymiz;
+                // ID aniqlanmasa (masalan brauzer/preview rejimida) kirishga ruxsat beramiz
+                if (currentId && currentId !== String(adminOwner).trim()) {
                     showToast('Kirish taqiqlangan: faqat egasi kira oladi');
                     return;
                 }
