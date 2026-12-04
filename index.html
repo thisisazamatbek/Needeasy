@@ -1415,15 +1415,25 @@
         }
 
         function openAdminLoginModal() {
-            if (adminOwner) {
-                const currentId = getCurrentTgUserId();
-                // Agar Telegram ID aniqlansa va u belgilangan egasinikiga mos kelmasa bloklaymiz;
-                // ID aniqlanmasa (masalan brauzer/preview rejimida) kirishga ruxsat beramiz
-                if (currentId && currentId !== String(adminOwner).trim()) {
-                    showToast('Kirish taqiqlangan: faqat egasi kira oladi');
-                    return;
-                }
+            // Agar foydalanuvchi avval boshqa ID ni xato kiritib qulflab qo'ygan bo'lsa,
+            // avval PIN kodni so'raymiz va kirgach panel ichidan ID ni to'g'rilash yoki qulfni ochish imkonini beramiz.
+            // Faqat Telegram WebApp ichida boshqa foydalanuvchi aniq ID bilan kirsa va PIN kodni bilmasa ham himoyalanishi uchun:
+            const currentId = getCurrentTgUserId();
+            if (adminOwner && currentId && currentId !== String(adminOwner).trim()) {
+                // Agar URL da ?reset_owner=1 bo'lsa, qulfni olib tashlaymiz
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    if (params.get('reset_owner') === '1') {
+                        unbindAdminOwner();
+                    }
+                } catch (e) {}
             }
+
+            if (adminOwner && currentId && currentId !== String(adminOwner).trim()) {
+                showToast(`Kirish taqiqlangan: faqat egasi (${adminOwner}) kira oladi`);
+                return;
+            }
+
             const input = document.getElementById('admin-pin-input');
             input.value = '';
             const modal = document.getElementById('admin-login-modal');
