@@ -416,7 +416,7 @@
                         <div id="service-rate-value" class="text-sm font-mono-num font-bold text-white mt-0.5">1 GRAM = 180 so‘m</div>
                     </div>
                 </div>
-                <span id="service-rate-badge" class="text-[10px] font-display font-semibold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-400 border border-sky-400/25">Rasmiy kurs</span>
+                <span id="service-rate-badge" class="text-[10px] font-display font-semibold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-400 border border-sky-400/25">Jonli kurs</span>
             </div>
 
             <!-- Recipient Username Box -->
@@ -940,8 +940,87 @@
             }[ch]));
         }
 
+        let toastTimer = null;
         function showToast(msg) {
-// ... existing code ... -->
+            const box = document.getElementById('toast-box');
+            const label = document.getElementById('toast-message');
+            if (!box || !label) return;
+            label.textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 2400);
+        }
+
+        function applyTelegramTheme() {
+            const scheme = tg && tg.colorScheme ? tg.colorScheme : 'dark';
+            if (scheme === 'light') {
+                document.documentElement.classList.add('theme-light');
+            } else {
+                document.documentElement.classList.remove('theme-light');
+            }
+            if (tg) {
+                const bg = scheme === 'light' ? '#f3f6fb' : '#06070a';
+                try {
+                    tg.setHeaderColor(bg);
+                    tg.setBackgroundColor(bg);
+                } catch (e) {}
+            }
+        }
+
+        if (tg && typeof tg.onEvent === 'function') {
+            tg.onEvent('themeChanged', applyTelegramTheme);
+        }
+
+        function applyLanguage() {
+            const t = TRANSLATIONS[currentLang] || TRANSLATIONS.uz;
+            const inService = !document.getElementById('service-view').classList.contains('hidden');
+
+            document.getElementById('nav-home-label').textContent = inService ? t.navBack : t.navHome;
+            document.getElementById('nav-home-icon').innerHTML = inService ? NAV_BACK_SVG : NAV_HOME_SVG;
+            document.getElementById('nav-orders-label').textContent = t.navOrders;
+            document.getElementById('nav-settings-label').textContent = t.navSettings;
+
+            document.getElementById('home-heading').textContent = t.homeHeading;
+            document.getElementById('home-subtitle').textContent = t.homeSubtitle;
+            document.getElementById('home-gram-desc').textContent = t.homeGramDesc;
+            document.getElementById('home-stars-desc').textContent = t.homeStarsDesc;
+            document.getElementById('home-premium-desc').textContent = t.homePremiumDesc;
+
+            document.getElementById('service-header-subtitle').textContent = t.serviceSubtitle;
+            document.getElementById('recipient-label').textContent = t.recipientLabel;
+            document.getElementById('send-to-self-btn').textContent = t.sendToSelf;
+            document.getElementById('recipient-username').placeholder = t.usernamePlaceholder;
+            document.getElementById('preset-packages-title').textContent = t.presetPackages;
+            document.getElementById('fast-delivery-badge').textContent = t.fastDelivery;
+            document.getElementById('summary-selected-label').textContent = t.summaryLabel;
+            document.getElementById('summary-total-label').textContent = t.totalLabel;
+            document.getElementById('buy-cta-label').textContent = t.buyCta;
+            document.getElementById('custom-price-caption').textContent = t.customPriceLabel;
+
+            document.getElementById('orders-heading').textContent = t.ordersHeading;
+            document.getElementById('orders-history-badge').textContent = t.ordersHistory;
+
+            document.getElementById('settings-heading').textContent = t.settingsHeading;
+            document.getElementById('settings-subtitle').textContent = t.settingsSubtitle;
+            document.getElementById('lang-section-title').textContent = t.langTitle;
+            document.getElementById('support-section-title').textContent = t.supportTitle;
+            document.getElementById('support-section-desc').textContent = t.supportDesc;
+            document.getElementById('support-contact-btn-label').textContent = t.supportBtn;
+
+            if (activeTab === 'stars') {
+                document.getElementById('custom-amount-label').textContent = t.customStarsLabel;
+            } else if (activeTab === 'gram') {
+                document.getElementById('custom-amount-label').textContent = t.customGramLabel;
+            }
+
+            ['uz', 'ru', 'en'].forEach(code => {
+                const btn = document.getElementById(`lang-btn-${code}`);
+                if (!btn) return;
+                if (code === currentLang) {
+                    btn.className = 'py-2.5 px-3 rounded-xl border border-sky-400/45 bg-sky-500/20 text-xs font-display font-bold text-sky-400 flex flex-col items-center gap-1 transition';
+                } else {
                     btn.className = 'py-2.5 px-3 rounded-xl border border-white/[0.08] bg-white/[0.04] text-xs font-display font-semibold text-slate-200 flex flex-col items-center gap-1 transition';
                 }
             });
@@ -950,14 +1029,167 @@
         }
 
         function updateServiceRateCard() {
-// ... existing code ... -->
+            const t = TRANSLATIONS[currentLang] || TRANSLATIONS.uz;
+            const rateCard = document.getElementById('service-rate-card');
+            if (!rateCard) return;
+
+            if (activeTab === 'gram') {
+                rateCard.classList.remove('hidden');
+                document.getElementById('service-rate-dot').className = 'w-2 h-2 rounded-full bg-sky-400 animate-pulse';
+                document.getElementById('service-rate-title').textContent = t.rateTitleGram;
+                document.getElementById('service-rate-value').textContent = `1 GRAM = ${formatSum(customRates.gram)}`;
+                document.getElementById('service-rate-badge').textContent = t.rateBadge;
+                document.getElementById('service-rate-badge').className = 'text-[10px] font-display font-semibold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-400 border border-sky-400/25';
+            } else if (activeTab === 'stars') {
+                rateCard.classList.remove('hidden');
+                document.getElementById('service-rate-dot').className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+                document.getElementById('service-rate-title').textContent = t.rateTitleStars;
+                document.getElementById('service-rate-value').textContent = `1 Stars = ${formatSum(customRates.stars)}`;
+                document.getElementById('service-rate-badge').textContent = t.rateBadge;
+                document.getElementById('service-rate-badge').className = 'text-[10px] font-display font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-400/25';
+            } else {
+                rateCard.classList.add('hidden');
+            }
+        }
+
         function setLanguage(lang) {
             currentLang = lang;
             localStorage.setItem(STORAGE_KEYS.LANG, lang);
             applyLanguage();
             renderOrders();
         }
-// ... existing code ... -->
+
+        function switchMainView(viewName) {
+            const homeView = document.getElementById('home-view');
+            const serviceView = document.getElementById('service-view');
+            const ordersView = document.getElementById('orders-view');
+            const settingsView = document.getElementById('settings-view');
+
+            homeView.classList.add('hidden');
+            serviceView.classList.add('hidden');
+            ordersView.classList.add('hidden');
+            settingsView.classList.add('hidden');
+
+            document.querySelectorAll('.bottom-nav-btn').forEach(btn => btn.classList.remove('active'));
+
+            if (viewName === 'home') {
+                homeView.classList.remove('hidden');
+                document.getElementById('view-home-btn').classList.add('active');
+            } else if (viewName === 'service') {
+                serviceView.classList.remove('hidden');
+                document.getElementById('view-home-btn').classList.add('active');
+            } else if (viewName === 'orders') {
+                ordersView.classList.remove('hidden');
+                document.getElementById('view-orders-btn').classList.add('active');
+                renderOrders();
+            } else if (viewName === 'settings') {
+                settingsView.classList.remove('hidden');
+                document.getElementById('view-settings-btn').classList.add('active');
+            }
+
+            applyLanguage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openServiceScreen(serviceKey) {
+            activeTab = serviceKey;
+            customAmountValue = 0;
+            const customInput = document.getElementById('custom-amount-input');
+            if (customInput) customInput.value = '';
+            document.getElementById('custom-calculated-price').textContent = '0 so‘m';
+
+            const badge = document.getElementById('service-screen-badge');
+            const icon = document.getElementById('service-screen-icon');
+            const title = document.getElementById('service-screen-title');
+            const customBox = document.getElementById('custom-amount-box');
+
+            if (serviceKey === 'gram') {
+                icon.textContent = '◈';
+                title.textContent = 'GRAM';
+                badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-500/10 border border-sky-400/25 text-xs font-display font-bold text-sky-400';
+                customBox.classList.remove('hidden');
+            } else if (serviceKey === 'stars') {
+                icon.textContent = '★';
+                title.textContent = 'Stars';
+                badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-400/25 text-xs font-display font-bold text-amber-400';
+                customBox.classList.remove('hidden');
+            } else {
+                icon.textContent = '✦';
+                title.textContent = 'Premium';
+                badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-violet-500/10 border border-violet-400/25 text-xs font-display font-bold text-violet-400';
+                customBox.classList.add('hidden');
+            }
+
+            const list = catalog[serviceKey] || [];
+            selectedPackage = list.length > 0 ? { ...list[0], isCustom: false } : null;
+
+            switchMainView('service');
+            renderPackages();
+            updateOrderSummary();
+        }
+
+        function fillMyUsername() {
+            const input = document.getElementById('recipient-username');
+            const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+            if (tgUser && tgUser.username) {
+                input.value = tgUser.username;
+                showToast('@' + tgUser.username + ' kiritildi');
+            } else {
+                showToast('Telegram username topilmadi, qo‘lda kiriting');
+                input.focus();
+            }
+        }
+
+        function handleCustomAmountInput(rawVal) {
+            const amount = Math.max(0, Math.floor(Number(rawVal) || 0));
+            customAmountValue = amount;
+
+            if (amount <= 0) {
+                document.getElementById('custom-calculated-price').textContent = '0 so‘m';
+                const list = catalog[activeTab] || [];
+                selectedPackage = list.length > 0 ? { ...list[0], isCustom: false } : null;
+                renderPackages();
+                updateOrderSummary();
+                return;
+            }
+
+            const rate = activeTab === 'stars' ? Number(customRates.stars || 260) : Number(customRates.gram || 180);
+            const totalPrice = amount * rate;
+            const unitLabel = activeTab === 'stars' ? 'Stars' : 'GRAM';
+
+            document.getElementById('custom-calculated-price').textContent = formatSum(totalPrice);
+            selectedPackage = {
+                id: 'custom_' + amount,
+                amount: amount,
+                label: `${amount.toLocaleString('ru-RU')} ${unitLabel}`,
+                price: totalPrice,
+                isCustom: true
+            };
+
+            renderPackages();
+            updateOrderSummary();
+        }
+
+        function selectPresetPackage(pkgId) {
+            const list = catalog[activeTab] || [];
+            const found = list.find(item => item.id === pkgId);
+            if (!found) return;
+
+            customAmountValue = 0;
+            const customInput = document.getElementById('custom-amount-input');
+            if (customInput) customInput.value = '';
+            document.getElementById('custom-calculated-price').textContent = '0 so‘m';
+
+            selectedPackage = { ...found, isCustom: false };
+            renderPackages();
+            updateOrderSummary();
+        }
+
+        function renderPackages() {
+            const grid = document.getElementById('packages-grid');
+            if (!grid) return;
+            const list = catalog[activeTab] || [];
+
             grid.innerHTML = list.map(pkg => {
                 const isSelected = selectedPackage && !selectedPackage.isCustom && selectedPackage.id === pkg.id;
                 return `
@@ -971,7 +1203,148 @@
                 `;
             }).join('');
         }
-// ... existing code ... -->
+
+        function updateOrderSummary() {
+            const nameEl = document.getElementById('summary-package-name');
+            const priceEl = document.getElementById('summary-total-price');
+            if (!selectedPackage) {
+                nameEl.textContent = '—';
+                priceEl.textContent = '0 so‘m';
+                return;
+            }
+            nameEl.textContent = selectedPackage.label;
+            priceEl.textContent = formatSum(selectedPackage.price);
+        }
+
+        function getCleanRecipient() {
+            const raw = (document.getElementById('recipient-username').value || '').trim().replace(/^@+/, '');
+            return raw;
+        }
+
+        function openCheckoutModal() {
+            const recipient = getCleanRecipient();
+            if (!recipient) {
+                showToast('Qabul qiluvchi @username manzilini kiriting');
+                document.getElementById('recipient-username').focus();
+                return;
+            }
+            if (!selectedPackage || selectedPackage.price <= 0) {
+                showToast('Iltimos, paket yoki miqdor tanlang');
+                return;
+            }
+
+            const serviceTitle = activeTab === 'gram' ? 'GRAM' : activeTab === 'stars' ? 'Stars' : 'Telegram Premium';
+            document.getElementById('modal-service-name').textContent = `${serviceTitle} (${selectedPackage.label})`;
+            document.getElementById('modal-recipient-name').textContent = '@' + recipient;
+            document.getElementById('modal-total-amount').textContent = formatSum(selectedPackage.price);
+
+            renderCheckoutPayments();
+            const modal = document.getElementById('checkout-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCheckoutModal() {
+            const modal = document.getElementById('checkout-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderCheckoutPayments() {
+            const container = document.getElementById('payment-methods-list');
+            const activeMethods = paymentMethods.filter(m => m.enabled !== false);
+            if (!activeMethods.some(m => m.id === selectedPaymentId) && activeMethods.length > 0) {
+                selectedPaymentId = activeMethods[0].id;
+            }
+
+            container.innerHTML = activeMethods.map(m => {
+                const active = m.id === selectedPaymentId;
+                return `
+                    <button type="button" onclick="selectPaymentMethod('${escapeHtml(m.id)}')" class="py-2.5 px-3 rounded-xl border text-xs font-display font-bold transition ${active ? 'border-sky-400 bg-sky-500/20 text-sky-400' : 'border-white/[0.08] bg-white/[0.04] text-slate-300'}">
+                        ${escapeHtml(m.name)}
+                    </button>
+                `;
+            }).join('');
+
+            const currentMethod = activeMethods.find(m => m.id === selectedPaymentId) || activeMethods[0];
+            if (currentMethod) {
+                document.getElementById('payment-provider-label').textContent = currentMethod.name;
+                document.getElementById('payment-card-number').textContent = currentMethod.card;
+                document.getElementById('payment-card-holder').textContent = currentMethod.holder || 'NEEDEASY PAY';
+            }
+        }
+
+        function selectPaymentMethod(id) {
+            selectedPaymentId = id;
+            renderCheckoutPayments();
+        }
+
+        function copyPaymentCard() {
+            const cardText = (document.getElementById('payment-card-number').textContent || '').replace(/\s+/g, '');
+            const temp = document.createElement('textarea');
+            temp.value = cardText;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('Karta raqami nusxalandi');
+            } catch (e) {
+                showToast('Nusxalab bo‘lmadi');
+            }
+            document.body.removeChild(temp);
+        }
+
+        function confirmOrder() {
+            const recipient = getCleanRecipient();
+            if (!recipient || !selectedPackage) return;
+
+            const provider = paymentMethods.find(m => m.id === selectedPaymentId);
+            const serviceTitle = activeTab === 'gram' ? 'GRAM' : activeTab === 'stars' ? 'Stars' : 'Premium';
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('ru-RU') + ' ' + now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+
+            const newOrder = {
+                id: '#ND' + Math.floor(100000 + Math.random() * 900000),
+                service: serviceTitle,
+                packageLabel: selectedPackage.label,
+                recipient: '@' + recipient,
+                price: selectedPackage.price,
+                paymentMethod: provider ? provider.name : 'Click',
+                status: 'pending',
+                createdAt: dateStr
+            };
+
+            orders.unshift(newOrder);
+            saveJsonState(STORAGE_KEYS.ORDERS, orders);
+            closeCheckoutModal();
+            showToast('Buyurtma yuborildi! Tez orada tekshiriladi');
+            switchMainView('orders');
+        }
+
+        function renderOrders() {
+            const t = TRANSLATIONS[currentLang] || TRANSLATIONS.uz;
+            const badge = document.getElementById('orders-count-badge');
+            if (orders.length > 0) {
+                badge.textContent = orders.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            const listEl = document.getElementById('orders-list');
+            if (!listEl) return;
+
+            if (orders.length === 0) {
+                listEl.innerHTML = `
+                    <div class="glass-card p-6 text-center space-y-2">
+                        <div class="text-2xl">🛍️</div>
+                        <div class="text-sm font-display font-bold text-white">${escapeHtml(t.ordersEmptyTitle)}</div>
+                        <p class="text-xs text-slate-400">${escapeHtml(t.ordersEmptyDesc)}</p>
+                    </div>
+                `;
+                return;
+            }
+
             const statusBadge = {
                 pending: '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-400/25">Kutilmoqda</span>',
                 approved: '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-400/25">Tasdiqlandi</span>',
@@ -980,7 +1353,120 @@
 
             listEl.innerHTML = orders.map(ord => `
                 <div class="glass-card p-4 space-y-2">
-// ... existing code ... -->
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-mono-num font-bold text-sky-400">${escapeHtml(ord.id)}</span>
+                        ${statusBadge[ord.status] || statusBadge.pending}
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-display font-bold text-white">${escapeHtml(ord.service)} • ${escapeHtml(ord.packageLabel)}</span>
+                        <span class="font-mono-num font-bold text-white">${formatSum(ord.price)}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-400">
+                        <span>${escapeHtml(ord.recipient)} • ${escapeHtml(ord.paymentMethod)}</span>
+                        <span>${escapeHtml(ord.createdAt)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Secret 5-tap Admin Access on "Needeasy"
+        function handleSecretAdminTap() {
+            secretTapCount += 1;
+            clearTimeout(secretTapTimer);
+            secretTapTimer = setTimeout(() => {
+                secretTapCount = 0;
+            }, 1800);
+
+            if (secretTapCount >= 5) {
+                secretTapCount = 0;
+                openAdminLoginModal();
+            }
+        }
+
+        function getCurrentTgUserId() {
+            const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+            return u && u.id ? String(u.id) : null;
+        }
+
+        function openAdminLoginModal() {
+            if (adminOwner) {
+                const currentId = getCurrentTgUserId();
+                if (!currentId || currentId !== String(adminOwner)) {
+                    showToast('Kirish taqiqlangan: faqat egasi kira oladi');
+                    return;
+                }
+            }
+            const input = document.getElementById('admin-pin-input');
+            input.value = '';
+            const modal = document.getElementById('admin-login-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 60);
+        }
+
+        function closeAdminLoginModal() {
+            const modal = document.getElementById('admin-login-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function verifyAdminPin() {
+            const entered = (document.getElementById('admin-pin-input').value || '').trim();
+            if (entered !== adminPin) {
+                showToast('Noto‘g‘ri maxfiy kod');
+                return;
+            }
+            closeAdminLoginModal();
+            openAdminPanel();
+        }
+
+        function openAdminPanel() {
+            const modal = document.getElementById('admin-panel-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            updateAdminOwnerStatus();
+            switchAdminTab('orders');
+        }
+
+        function closeAdminPanel() {
+            const modal = document.getElementById('admin-panel-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function updateAdminOwnerStatus() {
+            const el = document.getElementById('admin-owner-status');
+            if (!el) return;
+            el.textContent = adminOwner ? `Qulflangan ID: ${adminOwner}` : 'Himoya: Faqat maxfiy kod orqali';
+        }
+
+        function switchAdminTab(tab) {
+            ['orders', 'prices', 'security'].forEach(name => {
+                const sec = document.getElementById(`admin-section-${name}`);
+                const btn = document.getElementById(`admin-tab-${name}`);
+                if (name === tab) {
+                    sec.classList.remove('hidden');
+                    btn.className = 'py-2 rounded-xl text-xs font-display font-bold bg-sky-500/20 text-sky-400 border border-sky-400/30';
+                } else {
+                    sec.classList.add('hidden');
+                    btn.className = 'py-2 rounded-xl text-xs font-display font-bold bg-white/[0.04] text-slate-300';
+                }
+            });
+
+            if (tab === 'orders') renderAdminOrders();
+            if (tab === 'prices') renderAdminPricesEditor();
+            if (tab === 'security') renderAdminPaymentsEditor();
+        }
+
+        function renderAdminOrders() {
+            const container = document.getElementById('admin-orders-list');
+            if (!container) return;
+
+            if (orders.length === 0) {
+                container.innerHTML = '<div class="p-4 rounded-2xl bg-white/[0.04] text-center text-xs text-slate-400">Hozircha buyurtmalar yo‘q</div>';
+                return;
+            }
+
             container.innerHTML = orders.map((ord, idx) => `
                 <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] space-y-2.5">
                     <div class="flex items-center justify-between text-xs">
@@ -995,7 +1481,137 @@
                 </div>
             `).join('');
         }
-// ... existing code ... -->
+
+        function setOrderStatus(index, status) {
+            if (!orders[index]) return;
+            orders[index].status = status;
+            saveJsonState(STORAGE_KEYS.ORDERS, orders);
+            renderAdminOrders();
+            renderOrders();
+            showToast(status === 'approved' ? 'Buyurtma tasdiqlandi' : 'Buyurtma rad etildi');
+        }
+
+        function renderAdminPricesEditor() {
+            document.getElementById('admin-rate-gram').value = customRates.gram;
+            document.getElementById('admin-rate-stars').value = customRates.stars;
+
+            const editor = document.getElementById('admin-packages-editor');
+            const sections = [
+                { key: 'gram', title: 'GRAM paketlari' },
+                { key: 'stars', title: 'Stars paketlari' },
+                { key: 'premium', title: 'Premium paketlari' }
+            ];
+
+            editor.innerHTML = sections.map(sec => {
+                const items = catalog[sec.key] || [];
+                return `
+                    <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] space-y-2.5">
+                        <h4 class="text-xs font-display font-bold text-white">${sec.title}</h4>
+                        <div class="space-y-2">
+                            ${items.map((pkg, idx) => `
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs text-slate-300 min-w-[95px]">${escapeHtml(pkg.label)}</span>
+                                    <input id="pkg-price-${sec.key}-${idx}" type="number" value="${pkg.price}" class="field-input flex-1 px-3 py-1.5 rounded-xl text-xs font-mono-num text-right">
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function syncPackagePricesWithRate(serviceKey, rawRate) {
+            const newRate = Math.max(0, Number(rawRate) || 0);
+            const items = catalog[serviceKey] || [];
+            items.forEach((pkg, idx) => {
+                const input = document.getElementById(`pkg-price-${serviceKey}-${idx}`);
+                if (input && pkg.amount) {
+                    input.value = Math.round(pkg.amount * newRate);
+                }
+            });
+        }
+
+        function saveAdminPrices() {
+            customRates.gram = Math.max(1, Number(document.getElementById('admin-rate-gram').value) || defaultCustomRates.gram);
+            customRates.stars = Math.max(1, Number(document.getElementById('admin-rate-stars').value) || defaultCustomRates.stars);
+
+            ['gram', 'stars', 'premium'].forEach(key => {
+                const items = catalog[key] || [];
+                items.forEach((pkg, idx) => {
+                    const input = document.getElementById(`pkg-price-${key}-${idx}`);
+                    if (input) {
+                        pkg.price = Math.max(0, Number(input.value) || pkg.price);
+                    }
+                });
+            });
+
+            saveJsonState(STORAGE_KEYS.RATES, customRates);
+            saveJsonState(STORAGE_KEYS.CATALOG, catalog);
+            updateServiceRateCard();
+            renderPackages();
+            if (selectedPackage && !selectedPackage.isCustom) {
+                const refreshed = (catalog[activeTab] || []).find(p => p.id === selectedPackage.id);
+                if (refreshed) selectedPackage = { ...refreshed, isCustom: false };
+            } else if (selectedPackage && selectedPackage.isCustom) {
+                handleCustomAmountInput(customAmountValue);
+            }
+            updateOrderSummary();
+            showToast('Narxlar muvaffaqiyatli saqlandi');
+        }
+
+        function renderAdminPaymentsEditor() {
+            const container = document.getElementById('admin-payments-editor');
+            container.innerHTML = paymentMethods.map((m, idx) => `
+                <div class="space-y-1.5 p-2.5 rounded-xl bg-black/20 border border-white/[0.06]">
+                    <div class="text-xs font-display font-bold text-white">${escapeHtml(m.name)}</div>
+                    <input id="pay-card-${idx}" type="text" value="${escapeHtml(m.card)}" placeholder="Karta raqami" class="field-input w-full px-3 py-2 rounded-lg text-xs font-mono-num">
+                    <input id="pay-holder-${idx}" type="text" value="${escapeHtml(m.holder)}" placeholder="Karta egasi" class="field-input w-full px-3 py-2 rounded-lg text-xs">
+                </div>
+            `).join('');
+        }
+
+        function saveAdminPayments() {
+            paymentMethods.forEach((m, idx) => {
+                const cardEl = document.getElementById(`pay-card-${idx}`);
+                const holderEl = document.getElementById(`pay-holder-${idx}`);
+                if (cardEl && cardEl.value.trim()) m.card = cardEl.value.trim();
+                if (holderEl) m.holder = holderEl.value.trim();
+            });
+            saveJsonState(STORAGE_KEYS.PAYMENTS, paymentMethods);
+            showToast('To‘lov ma’lumotlari saqlandi');
+        }
+
+        function updateAdminPin() {
+            const newPin = (document.getElementById('admin-new-pin').value || '').trim();
+            if (newPin.length < 4) {
+                showToast('Kod kamida 4 ta belgidan iborat bo‘lsin');
+                return;
+            }
+            adminPin = newPin;
+            localStorage.setItem(STORAGE_KEYS.PIN, adminPin);
+            document.getElementById('admin-new-pin').value = '';
+            showToast('Admin kodi yangilandi');
+        }
+
+        function bindAdminToCurrentUser() {
+            const uid = getCurrentTgUserId();
+            if (!uid) {
+                showToast('Telegram foydalanuvchi ID aniqlanmadi');
+                return;
+            }
+            adminOwner = uid;
+            saveJsonState(STORAGE_KEYS.OWNER, adminOwner);
+            updateAdminOwnerStatus();
+            showToast('Admin panel sizning ID ga qulflandi');
+        }
+
+        function unbindAdminOwner() {
+            adminOwner = null;
+            localStorage.removeItem(STORAGE_KEYS.OWNER);
+            updateAdminOwnerStatus();
+            showToast('ID qulfi olib tashlandi');
+        }
+
         // App Initialization
         applyTelegramTheme();
         applyLanguage();
