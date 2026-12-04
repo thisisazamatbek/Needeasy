@@ -714,7 +714,13 @@
 
                     <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] space-y-2.5">
                         <h4 class="text-xs font-display font-bold text-emerald-300">Faqat egasiga qulflash</h4>
-                        <p class="text-[11px] text-slate-300">Admin panelni o‘zingizning Telegram hisobingizga bog‘lasangiz, boshqa hech kim PIN kodni bilsa ham kira olmaydi.</p>
+                        <p class="text-[11px] text-slate-300">Admin panelni o‘zingizning Telegram hisobingizga bog‘lasangiz, boshqa hech kim PIN kodni bilsa ham kira olmaydi. Telegram ID ni qo‘lda ham kiritishingiz mumkin.</p>
+                        <div class="flex gap-2">
+                            <input id="admin-manual-owner-id" type="text" inputmode="numeric" maxlength="24" autocomplete="off" placeholder="Telegram ID (masalan: 123456789)" class="field-input flex-1 px-3 py-2 rounded-xl text-xs font-mono-num">
+                            <button type="button" onclick="saveManualAdminOwnerId()" class="px-3.5 py-2 rounded-xl bg-sky-500 text-slate-950 hover:bg-sky-400 font-display font-bold text-xs transition shrink-0">
+                                ID saqlash
+                            </button>
+                        </div>
                         <div class="flex gap-2">
                             <button type="button" onclick="bindAdminToCurrentUser()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 hover:bg-emerald-400 font-display font-bold text-xs shadow-md shadow-emerald-500/20 transition">
                                 Menga bog‘lash
@@ -1452,6 +1458,10 @@
 
         function updateAdminOwnerStatus() {
             const el = document.getElementById('admin-owner-status');
+            const manualInput = document.getElementById('admin-manual-owner-id');
+            if (manualInput) {
+                manualInput.value = adminOwner ? String(adminOwner) : '';
+            }
             if (!el) return;
             el.textContent = adminOwner ? `Qulflangan ID: ${adminOwner}` : 'Himoya: Faqat maxfiy kod orqali';
         }
@@ -1594,25 +1604,47 @@
                 if (holderEl) m.holder = holderEl.value.trim();
             });
             saveJsonState(STORAGE_KEYS.PAYMENTS, paymentMethods);
-            showToast('To‘lov ma’lumotlari saqlandi');
+            renderCheckoutPayments();
+            showToast('To‘lov kartalari saqlandi');
         }
 
         function updateAdminPin() {
-            const newPin = (document.getElementById('admin-new-pin').value || '').trim();
-            if (newPin.length < 4) {
-                showToast('Kod kamida 4 ta belgidan iborat bo‘lsin');
+            const input = document.getElementById('admin-new-pin');
+            const newPin = (input ? input.value : '').trim();
+            if (!newPin || newPin.length < 3) {
+                showToast('Kod kamida 3 belgidan iborat bo‘lsin');
+                if (input) input.focus();
                 return;
             }
             adminPin = newPin;
-            localStorage.setItem(STORAGE_KEYS.PIN, adminPin);
-            document.getElementById('admin-new-pin').value = '';
-            showToast('Admin kodi yangilandi');
+            try {
+                localStorage.setItem(STORAGE_KEYS.PIN, adminPin);
+            } catch (e) {}
+            if (input) input.value = '';
+            showToast('Admin maxfiy kodi yangilandi');
+        }
+
+        function saveManualAdminOwnerId() {
+            const input = document.getElementById('admin-manual-owner-id');
+            const cleanId = (input ? input.value : '').replace(/\D+/g, '').trim();
+            if (!cleanId) {
+                showToast('Iltimos, to‘g‘ri Telegram ID kiriting');
+                if (input) input.focus();
+                return;
+            }
+            adminOwner = cleanId;
+            saveJsonState(STORAGE_KEYS.OWNER, adminOwner);
+            updateAdminOwnerStatus();
+            showToast(`Admin egasi ID yangilandi: ${cleanId}`);
         }
 
         function bindAdminToCurrentUser() {
-            const uid = getCurrentTgUserId();
+            const manualInput = document.getElementById('admin-manual-owner-id');
+            const manualVal = manualInput ? manualInput.value.replace(/\D+/g, '').trim() : '';
+            const uid = getCurrentTgUserId() || manualVal;
             if (!uid) {
-                showToast('Telegram foydalanuvchi ID aniqlanmadi');
+                showToast('Telegram ID topilmadi — yuqoridagi maydonga ID ni qo‘lda kiriting');
+                if (manualInput) manualInput.focus();
                 return;
             }
             adminOwner = uid;
