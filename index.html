@@ -8,7 +8,20 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Fredoka', 'Nunito', 'sans-serif'],
+                        display: ['Fredoka', 'Nunito', 'sans-serif'],
+                        mono: ['Fredoka', 'Nunito', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
     <style>
         :root {
             --header-height: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 46px));
@@ -39,13 +52,17 @@
             --input-bg: rgba(241, 245, 249, 0.95);
         }
 
-        * {
+        *, *::before, *::after {
             -webkit-tap-highlight-color: transparent;
             box-sizing: border-box;
+            font-family: 'Fredoka', 'Nunito', sans-serif !important;
+        }
+
+        html, body, input, button, select, textarea {
+            font-family: 'Fredoka', 'Nunito', sans-serif !important;
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: var(--bg-main);
             color: var(--text-primary);
             margin: 0;
@@ -53,6 +70,8 @@
             padding-bottom: 108px;
             min-height: 100vh;
             overflow-x: hidden;
+            font-weight: 500;
+            letter-spacing: 0.01em;
             transition: background-color 0.25s ease, color 0.25s ease;
         }
 
@@ -74,15 +93,15 @@
         }
 
         .font-display {
-            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
         }
 
         .font-mono-num {
-            font-family: 'JetBrains Mono', monospace;
             font-variant-numeric: tabular-nums;
+            font-weight: 600;
         }
 
-        /* Top Needeasy Header (Full-screen Telegram aligned + 35% translucent blur) */
+        /* Top Needeasy Header */
         .top-brand-bar {
             position: fixed;
             top: 0;
@@ -97,21 +116,22 @@
             background: var(--header-bg);
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-            border-bottom-left-radius: 14px;
-            border-bottom-right-radius: 14px;
-            transition: background-color 0.25s ease;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            border-bottom-left-radius: 26px;
+            border-bottom-right-radius: 26px;
+            box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.35);
+            transition: background-color 0.25s ease, border-radius 0.25s ease;
         }
 
         html.theme-light .top-brand-bar {
-            border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+            box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.12);
         }
 
         .brand-title-pill {
-            font-family: 'Outfit', sans-serif;
             font-weight: 700;
-            font-size: 16px;
-            letter-spacing: -0.02em;
+            font-size: 17px;
+            letter-spacing: 0.01em;
             color: var(--text-primary);
             user-select: none;
             cursor: pointer;
@@ -181,7 +201,6 @@
             border-color: rgba(15, 23, 42, 0.09) !important;
         }
 
-        /* Keep button text white on vivid gradients */
         .cta-primary {
             background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 55%, #4f46e5 100%);
             color: #ffffff !important;
@@ -225,7 +244,6 @@
             border-radius: 16px;
             border: 1px solid transparent;
             outline: none;
-            font-family: 'Outfit', sans-serif;
             font-size: 11px;
             font-weight: 600;
             color: var(--text-secondary);
@@ -264,7 +282,6 @@
             box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
         }
 
-        /* Custom scrollbar */
         ::-webkit-scrollbar {
             width: 4px;
             height: 4px;
@@ -278,7 +295,7 @@
 <body>
     <div class="ambient-bg"></div>
 
-    <!-- Top Fixed Header (Only "Needeasy" centered, 35% translucent blur) -->
+    <!-- Top Fixed Header -->
     <header class="top-brand-bar">
         <div id="needeasy-brand-trigger" onclick="handleSecretAdminTap()" class="brand-title-pill">
             Needeasy
@@ -288,10 +305,10 @@
     <!-- Main Container -->
     <main class="max-w-md mx-auto px-4 pt-3.5 space-y-4">
 
-        <!-- 1. HOME SCREEN VIEW (Only GRAM, Stars, Premium cards) -->
+        <!-- 1. HOME SCREEN VIEW -->
         <div id="home-view" class="space-y-3.5 pt-1">
             <div class="px-1">
-                <h2 id="home-heading" class="text-[17px] font-display font-bold text-white tracking-tight">Xizmatni tanlang</h2>
+                <h2 id="home-heading" class="text-[18px] font-display font-bold text-white tracking-tight">Xizmatni tanlang</h2>
                 <p id="home-subtitle" class="text-xs text-slate-400 mt-0.5">Kerakli bo‘lim ustiga bosing</p>
             </div>
 
@@ -300,7 +317,6 @@
                 <button type="button" onclick="openServiceScreen('gram')" class="glass-card w-full p-5 flex items-center justify-between text-left group active:scale-[0.99]">
                     <div class="flex items-center gap-3.5 min-w-0">
                         <div class="w-12 h-12 shrink-0 rounded-2xl bg-[#249ef7] border border-[#38bdf8]/40 flex items-center justify-center shadow-lg shadow-[#249ef7]/25">
-                            <!-- Custom Rounded Gem with 4-Point Sparkle Cutout -->
                             <svg class="w-8 h-8 block shrink-0" viewBox="0 0 36 36" width="32" height="32" fill="none" preserveAspectRatio="xMidYMid meet">
                                 <defs>
                                     <mask id="gram-sparkle-cutout">
@@ -326,7 +342,6 @@
                 <button type="button" onclick="openServiceScreen('stars')" class="glass-card w-full p-5 flex items-center justify-between text-left group active:scale-[0.99]">
                     <div class="flex items-center gap-3.5 min-w-0">
                         <div class="w-12 h-12 shrink-0 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shadow-lg shadow-amber-500/15">
-                            <!-- Official Telegram Stars 3D Rounded Star -->
                             <svg class="w-7 h-7 block" viewBox="0 0 32 32" fill="none" preserveAspectRatio="xMidYMid meet">
                                 <defs>
                                     <linearGradient id="tg-star-main" x1="7" y1="4" x2="25" y2="28" gradientUnits="userSpaceOnUse">
@@ -358,7 +373,6 @@
                 <button type="button" onclick="openServiceScreen('premium')" class="glass-card w-full p-5 flex items-center justify-between text-left group active:scale-[0.99]">
                     <div class="flex items-center gap-3.5 min-w-0">
                         <div class="w-12 h-12 shrink-0 rounded-2xl bg-violet-500/15 border border-violet-400/30 flex items-center justify-center shadow-lg shadow-violet-500/15">
-                            <!-- Official Telegram Premium Gradient Star -->
                             <svg class="w-7 h-7 block" viewBox="0 0 32 32" fill="none" preserveAspectRatio="xMidYMid meet">
                                 <defs>
                                     <linearGradient id="tg-prem-main" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
@@ -383,15 +397,26 @@
             </div>
         </div>
 
-        <!-- 2. SEPARATE SERVICE WINDOW (GRAM / Stars / Premium) -->
+        <!-- 2. SEPARATE SERVICE WINDOW -->
         <div id="service-view" class="hidden space-y-4">
-            <!-- Service Title Header -->
             <div class="flex items-center justify-between px-1">
                 <span id="service-header-subtitle" class="text-xs font-medium text-slate-400">Xizmat tafsilotlari</span>
                 <div id="service-screen-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-500/10 border border-sky-400/25 text-xs font-display font-bold text-sky-400">
                     <span id="service-screen-icon">◈</span>
                     <span id="service-screen-title">GRAM</span>
                 </div>
+            </div>
+
+            <!-- Dedicated Service Rate Card -->
+            <div id="service-rate-card" class="glass-card p-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span id="service-rate-dot" class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                    <div>
+                        <div id="service-rate-title" class="text-[11px] font-medium text-slate-400">Joriy GRAM kursi</div>
+                        <div id="service-rate-value" class="text-sm font-mono-num font-bold text-white mt-0.5">1 GRAM = 180 so‘m</div>
+                    </div>
+                </div>
+                <span id="service-rate-badge" class="text-[10px] font-display font-semibold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-400 border border-sky-400/25">Rasmiy kurs</span>
             </div>
 
             <!-- Recipient Username Box -->
@@ -408,11 +433,10 @@
                 </div>
             </div>
 
-            <!-- Custom Amount Input (Visible for GRAM & Stars) -->
+            <!-- Custom Amount Input -->
             <div id="custom-amount-box" class="glass-card p-4 space-y-2.5">
                 <div class="flex items-center justify-between">
                     <label for="custom-amount-input" id="custom-amount-label" class="text-xs font-semibold text-slate-300">O‘zingiz xohlagan GRAM miqdorini kiriting</label>
-                    <span id="custom-unit-rate-badge" class="text-[11px] font-mono-num text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-lg border border-sky-400/20">1 GRAM = 180 so‘m</span>
                 </div>
                 <div class="flex items-center gap-2.5">
                     <input id="custom-amount-input" type="number" min="1" inputmode="numeric" oninput="handleCustomAmountInput(this.value)" placeholder="Masalan: 250" class="field-input flex-1 px-3.5 py-2.5 rounded-xl text-sm font-mono-num font-semibold">
@@ -429,9 +453,7 @@
                     <h3 id="preset-packages-title" class="text-xs font-display font-bold uppercase tracking-wider text-slate-400">Tayyor paketlar</h3>
                     <span id="fast-delivery-badge" class="text-[11px] font-medium text-emerald-400">⚡ Tezkor yetkazish</span>
                 </div>
-                <div id="packages-grid" class="grid grid-cols-2 gap-2.5">
-                    <!-- Rendered dynamically -->
-                </div>
+                <div id="packages-grid" class="grid grid-cols-2 gap-2.5"></div>
             </div>
 
             <!-- Order Summary & Buy CTA -->
@@ -451,21 +473,19 @@
             </div>
         </div>
 
-        <!-- 3. ORDERS VIEW (Buyurtmalarim) -->
+        <!-- 3. ORDERS VIEW -->
         <div id="orders-view" class="hidden space-y-3.5 pt-1">
             <div class="flex items-center justify-between px-1">
-                <h2 id="orders-heading" class="text-[17px] font-display font-bold text-white">Mening buyurtmalarim</h2>
+                <h2 id="orders-heading" class="text-[18px] font-display font-bold text-white">Mening buyurtmalarim</h2>
                 <span id="orders-history-badge" class="text-[11px] font-medium text-slate-400">Tarix</span>
             </div>
-            <div id="orders-list" class="space-y-2.5">
-                <!-- Rendered dynamically -->
-            </div>
+            <div id="orders-list" class="space-y-2.5"></div>
         </div>
 
-        <!-- 4. SETTINGS VIEW (Sozlamalar: Til) -->
+        <!-- 4. SETTINGS VIEW -->
         <div id="settings-view" class="hidden space-y-4 pt-1">
             <div class="px-1">
-                <h2 id="settings-heading" class="text-[17px] font-display font-bold text-white">Sozlamalar</h2>
+                <h2 id="settings-heading" class="text-[18px] font-display font-bold text-white">Sozlamalar</h2>
                 <p id="settings-subtitle" class="text-xs text-slate-400 mt-0.5">Ilova tilini tanlang</p>
             </div>
 
@@ -490,21 +510,28 @@
                     </button>
                 </div>
             </div>
+
+            <!-- Support Service Card -->
+            <div class="glass-card p-4 space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-9 h-9 shrink-0 rounded-xl bg-sky-500/15 border border-sky-400/25 flex items-center justify-center text-base">💬</span>
+                        <div class="min-w-0">
+                            <h3 id="support-section-title" class="text-sm font-display font-bold text-white">Qo‘llab-quvvatlash xizmati</h3>
+                            <p id="support-section-desc" class="text-xs text-slate-400 mt-0.5">Savol yoki muammo bo‘lsa yozing</p>
+                        </div>
+                    </div>
+                    <a id="support-contact-link" href="https://t.me/needeasy_support" target="_blank" rel="noopener noreferrer" onclick="openSupportLink(event)" class="shrink-0 px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-xs font-display font-bold text-sky-400 transition">
+                        <span id="support-contact-btn-label">Bog‘lanish</span>
+                    </a>
+                </div>
+            </div>
         </div>
     </main>
 
     <!-- Bottom Floating Navigation Bar -->
     <nav id="bottom-nav" class="bottom-nav-bar">
         <div class="grid grid-cols-3 gap-1.5">
-            <button type="button" onclick="switchMainView('home')" id="view-home-btn" class="bottom-nav-btn active">
-                <span id="nav-home-icon" class="leading-none flex items-center justify-center h-4">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>
-                        <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                    </svg>
-                </span>
-                <span id="nav-home-label">Bosh ekran</span>
-            </button>
             <button type="button" onclick="switchMainView('orders')" id="view-orders-btn" class="bottom-nav-btn">
                 <span class="leading-none flex items-center justify-center h-4">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -518,6 +545,15 @@
                     <span id="orders-count-badge" class="hidden px-1.5 py-0.5 rounded-full bg-sky-500 text-white text-[10px] font-mono-num">0</span>
                 </span>
             </button>
+            <button type="button" onclick="switchMainView('home')" id="view-home-btn" class="bottom-nav-btn active">
+                <span id="nav-home-icon" class="leading-none flex items-center justify-center h-4">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>
+                        <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    </svg>
+                </span>
+                <span id="nav-home-label">Bosh ekran</span>
+            </button>
             <button type="button" onclick="switchMainView('settings')" id="view-settings-btn" class="bottom-nav-btn">
                 <span class="leading-none flex items-center justify-center h-4">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -530,7 +566,7 @@
         </div>
     </nav>
 
-    <!-- CHECKOUT MODAL (Click & Payme only, TON removed) -->
+    <!-- CHECKOUT MODAL -->
     <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-4">
         <div class="glass-card w-full max-w-md p-5 space-y-4 border border-white/15">
             <div class="flex items-center justify-between">
@@ -553,15 +589,11 @@
                 </div>
             </div>
 
-            <!-- Payment Method Selection -->
             <div class="space-y-2">
                 <label class="text-xs font-semibold text-slate-300">To‘lov usulini tanlang</label>
-                <div id="payment-methods-list" class="grid grid-cols-2 gap-2.5">
-                    <!-- Rendered dynamically (Click / Payme) -->
-                </div>
+                <div id="payment-methods-list" class="grid grid-cols-2 gap-2.5"></div>
             </div>
 
-            <!-- Payment Card / Account Info -->
             <div id="payment-details-box" class="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-400/25 space-y-1.5">
                 <div class="flex items-center justify-between">
                     <span id="payment-provider-label" class="text-xs font-display font-bold text-sky-400">Click</span>
@@ -589,8 +621,8 @@
                 </div>
                 <button type="button" onclick="closeAdminLoginModal()" class="w-8 h-8 rounded-full bg-white/[0.06] text-slate-300 flex items-center justify-center">✕</button>
             </div>
-            <p class="text-xs text-slate-400">Boshqaruv paneliga kirish uchun maxfiy kodni (harf, raqam yoki belgi) kiriting.</p>
-            <input id="admin-pin-input" type="password" maxlength="32" autocomplete="off" placeholder="Maxfiy kodni kiriting" class="field-input w-full px-4 py-3 rounded-xl text-center font-mono-num text-base tracking-wider">
+            <!-- Admin PIN Input -->
+            <input id="admin-pin-input" type="password" maxlength="32" autocomplete="off" onkeydown="if(event.key==='Enter') verifyAdminPin()" placeholder="Maxfiy kodni kiriting" class="field-input w-full px-4 py-3 rounded-xl text-center font-mono-num text-base tracking-wider">
             <button type="button" onclick="verifyAdminPin()" class="cta-primary w-full py-3 rounded-xl font-display font-bold text-sm">
                 Kirish
             </button>
@@ -598,21 +630,19 @@
     </div>
 
     <!-- ADMIN PANEL MODAL -->
-    <div id="admin-panel-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-3">
-        <div class="glass-card w-full max-w-md max-h-[88vh] flex flex-col overflow-hidden border border-white/15">
-            <!-- Admin Header -->
-            <div class="p-4 border-b border-white/[0.08] flex items-center justify-between">
+    <div id="admin-panel-modal" class="fixed inset-0 z-50 hidden flex-col bg-slate-950">
+        <div class="w-full h-full flex flex-col overflow-hidden bg-[var(--bg-main)] text-[var(--text-primary)]">
+            <div class="p-4 pt-[calc(1rem+var(--tg-safe-area-inset-top,0px))] border-b border-white/[0.08] flex items-center justify-between shrink-0">
                 <div>
                     <h3 class="text-base font-display font-bold text-white flex items-center gap-2">
                         <span>🛡️ Admin Boshqaruvi</span>
                     </h3>
                     <p id="admin-owner-status" class="text-[11px] text-slate-400">Himoya holati</p>
                 </div>
-                <button type="button" onclick="closeAdminPanel()" class="w-8 h-8 rounded-full bg-white/[0.06] text-slate-300 flex items-center justify-center">✕</button>
+                <button type="button" onclick="closeAdminPanel()" class="w-9 h-9 rounded-full bg-white/[0.06] text-slate-300 flex items-center justify-center">✕</button>
             </div>
 
-            <!-- Admin Sub-Tabs -->
-            <div class="grid grid-cols-3 gap-1.5 p-3 border-b border-white/[0.08]">
+            <div class="grid grid-cols-3 gap-1.5 p-3 border-b border-white/[0.08] shrink-0">
                 <button type="button" onclick="switchAdminTab('orders')" id="admin-tab-orders" class="py-2 rounded-xl text-xs font-display font-bold bg-sky-500/20 text-sky-400 border border-sky-400/30">
                     Buyurtmalar
                 </button>
@@ -624,25 +654,23 @@
                 </button>
             </div>
 
-            <!-- Admin Body -->
-            <div class="p-4 overflow-y-auto space-y-4 flex-1">
-                <!-- Admin Tab 1: Orders Management -->
+            <div class="p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] overflow-y-auto space-y-4 flex-1">
                 <div id="admin-section-orders" class="space-y-2.5">
                     <div id="admin-orders-list" class="space-y-2.5"></div>
                 </div>
 
-                <!-- Admin Tab 2: Prices Management -->
                 <div id="admin-section-prices" class="hidden space-y-4">
                     <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] space-y-2.5">
                         <h4 class="text-xs font-display font-bold text-sky-400">1 birlik narxi (so‘m)</h4>
+                        <p class="text-[11px] text-slate-400">1 GRAM yoki 1 Stars narxi o‘zgartirilsa, mos paket narxlari ham avtomatik hisoblanadi.</p>
                         <div class="grid grid-cols-2 gap-2.5">
                             <div>
                                 <label class="text-[11px] text-slate-400">1 GRAM narxi</label>
-                                <input id="admin-rate-gram" type="number" class="field-input w-full mt-1 px-3 py-2 rounded-xl text-xs font-mono-num">
+                                <input id="admin-rate-gram" type="number" oninput="syncPackagePricesWithRate('gram', this.value)" class="field-input w-full mt-1 px-3 py-2 rounded-xl text-xs font-mono-num">
                             </div>
                             <div>
                                 <label class="text-[11px] text-slate-400">1 Stars narxi</label>
-                                <input id="admin-rate-stars" type="number" class="field-input w-full mt-1 px-3 py-2 rounded-xl text-xs font-mono-num">
+                                <input id="admin-rate-stars" type="number" oninput="syncPackagePricesWithRate('stars', this.value)" class="field-input w-full mt-1 px-3 py-2 rounded-xl text-xs font-mono-num">
                             </div>
                         </div>
                     </div>
@@ -654,9 +682,7 @@
                     </button>
                 </div>
 
-                <!-- Admin Tab 3: Payment Methods & Security Lock -->
                 <div id="admin-section-security" class="hidden space-y-4">
-                    <!-- Payment Settings -->
                     <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] space-y-3">
                         <h4 class="text-xs font-display font-bold text-sky-400">To‘lov tizimlari (Click / Payme)</h4>
                         <div id="admin-payments-editor" class="space-y-3"></div>
@@ -665,7 +691,6 @@
                         </button>
                     </div>
 
-                    <!-- PIN Code Change -->
                     <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] space-y-2.5">
                         <h4 class="text-xs font-display font-bold text-amber-400">Admin maxfiy kodini o‘zgartirish</h4>
                         <input id="admin-new-pin" type="text" maxlength="32" autocomplete="off" placeholder="Yangi kod (harf, raqam, belgi: masalan Need#2026)" class="field-input w-full px-3 py-2.5 rounded-xl text-xs font-mono-num">
@@ -674,7 +699,6 @@
                         </button>
                     </div>
 
-                    <!-- Owner Lock (Only you can enter) -->
                     <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] space-y-2.5">
                         <h4 class="text-xs font-display font-bold text-emerald-400">Faqat egasiga qulflash</h4>
                         <p class="text-[11px] text-slate-400">Admin panelni o‘zingizning Telegram hisobingizga bog‘lasangiz, boshqa hech kim PIN kodni bilsa ham kira olmaydi.</p>
@@ -692,13 +716,12 @@
         </div>
     </div>
 
-    <!-- Custom Toast Notification (No alert() used) -->
+    <!-- Custom Toast Notification -->
     <div id="toast-box" class="fixed top-14 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2.5 rounded-2xl bg-slate-900/95 text-white text-xs font-medium border border-white/15 shadow-2xl backdrop-blur-md">
         <span id="toast-message">Xabar</span>
     </div>
 
     <script>
-        // Telegram WebApp Init
         const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
         if (tg) {
             tg.ready();
@@ -708,7 +731,6 @@
             }
         }
 
-        // Storage Keys
         const STORAGE_KEYS = {
             CATALOG: 'needeasy_catalog_v2',
             RATES: 'needeasy_rates_v2',
@@ -720,7 +742,6 @@
             LANG: 'needeasy_lang_v2'
         };
 
-        // Default Catalog
         const defaultCatalog = {
             gram: [
                 { id: 'g1', amount: 100, label: '100 GRAM', price: 18000, badge: 'Start' },
@@ -746,7 +767,6 @@
             stars: 260
         };
 
-        // Click & Payme only (TON removed)
         const defaultPaymentMethods = [
             { id: 'click', name: 'Click', card: '8600 1402 8899 1122', holder: 'NEEDEASY CLICK', enabled: true },
             { id: 'payme', name: 'Payme', card: '9860 0301 5544 7788', holder: 'NEEDEASY PAYME', enabled: true }
@@ -768,7 +788,6 @@
             } catch (e) {}
         }
 
-        // App State
         let catalog = loadJsonState(STORAGE_KEYS.CATALOG, defaultCatalog);
         let customRates = loadJsonState(STORAGE_KEYS.RATES, defaultCustomRates);
         let paymentMethods = loadJsonState(STORAGE_KEYS.PAYMENTS, defaultPaymentMethods).filter(p => p.id !== 'ton');
@@ -796,6 +815,9 @@
                 navSettings: 'Sozlamalar',
                 homeHeading: 'Xizmatni tanlang',
                 homeSubtitle: 'Kerakli bo‘lim ustiga bosing',
+                rateTitleGram: 'Joriy GRAM kursi',
+                rateTitleStars: 'Joriy Stars kursi',
+                rateBadge: 'Jonli kurs',
                 homeGramDesc: 'Telegram GRAM tokenlarini xarid qilish',
                 homeStarsDesc: 'Telegram Stars yulduzlarini tezkor olish',
                 homePremiumDesc: 'Telegram Premium obunasini faollashtirish',
@@ -815,6 +837,9 @@
                 settingsHeading: 'Sozlamalar',
                 settingsSubtitle: 'Ilova tilini tanlang',
                 langTitle: 'Tilni tanlang',
+                supportTitle: 'Qo‘llab-quvvatlash xizmati',
+                supportDesc: 'Savol yoki muammo bo‘lsa yozing',
+                supportBtn: 'Bog‘lanish',
                 customStarsLabel: 'O‘zingiz xohlagan Stars miqdorini kiriting',
                 customGramLabel: 'O‘zingiz xohlagan GRAM miqdorini kiriting',
                 customPriceLabel: 'Narxi'
@@ -826,6 +851,9 @@
                 navSettings: 'Настройки',
                 homeHeading: 'Выберите услугу',
                 homeSubtitle: 'Нажмите на нужный раздел',
+                rateTitleGram: 'Текущий курс GRAM',
+                rateTitleStars: 'Текущий курс Stars',
+                rateBadge: 'Актуальный курс',
                 homeGramDesc: 'Покупка токенов Telegram GRAM',
                 homeStarsDesc: 'Быстрое пополнение звёзд Telegram Stars',
                 homePremiumDesc: 'Активация подписки Telegram Premium',
@@ -845,6 +873,9 @@
                 settingsHeading: 'Настройки',
                 settingsSubtitle: 'Выберите язык приложения',
                 langTitle: 'Выберите язык',
+                supportTitle: 'Служба поддержки',
+                supportDesc: 'Напишите, если возник вопрос или проблема',
+                supportBtn: 'Написать',
                 customStarsLabel: 'Введите желаемое количество Stars',
                 customGramLabel: 'Введите желаемое количество GRAM',
                 customPriceLabel: 'Цена'
@@ -856,6 +887,9 @@
                 navSettings: 'Settings',
                 homeHeading: 'Choose a service',
                 homeSubtitle: 'Tap a section to continue',
+                rateTitleGram: 'Current GRAM rate',
+                rateTitleStars: 'Current Stars rate',
+                rateBadge: 'Live rate',
                 homeGramDesc: 'Purchase Telegram GRAM tokens',
                 homeStarsDesc: 'Get Telegram Stars instantly',
                 homePremiumDesc: 'Activate Telegram Premium subscription',
@@ -875,439 +909,69 @@
                 settingsHeading: 'Settings',
                 settingsSubtitle: 'Choose app language',
                 langTitle: 'Choose language',
+                supportTitle: 'Support Service',
+                supportDesc: 'Message us if you have any questions',
+                supportBtn: 'Contact',
                 customStarsLabel: 'Enter custom Stars amount',
                 customGramLabel: 'Enter custom GRAM amount',
                 customPriceLabel: 'Price'
             }
         };
 
+        function openSupportLink(event) {
+            const url = 'https://t.me/needeasy_support';
+            if (tg && typeof tg.openTelegramLink === 'function') {
+                event.preventDefault();
+                tg.openTelegramLink(url);
+            }
+        }
+
         function formatSum(num) {
             return Number(num || 0).toLocaleString('ru-RU') + ' so‘m';
         }
 
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, (ch) => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[ch]));
+        }
+
         function showToast(msg) {
-            const box = document.getElementById('toast-box');
-            const txt = document.getElementById('toast-message');
-            if (!box || !txt) return;
-            txt.textContent = msg;
-            box.classList.remove('hidden');
-            clearTimeout(box._timer);
-            box._timer = setTimeout(() => {
-                box.classList.add('hidden');
-            }, 2400);
-        }
-
-        // Automatic Theme Sync with Telegram WebApp
-        function applyTelegramTheme() {
-            let effective = 'dark';
-            const tgScheme = tg && tg.colorScheme ? tg.colorScheme : null;
-            if (tgScheme === 'light' || tgScheme === 'dark') {
-                effective = tgScheme;
-            } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-                effective = 'light';
-            }
-            document.documentElement.classList.toggle('theme-light', effective === 'light');
-        }
-
-        if (tg && typeof tg.onEvent === 'function') {
-            tg.onEvent('themeChanged', applyTelegramTheme);
-        }
-        if (window.matchMedia) {
-            window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTelegramTheme);
-        }
-
-        // Language Management (UZ / RU / EN)
-        function applyLanguage() {
-            const t = TRANSLATIONS[currentLang] || TRANSLATIONS.uz;
-            const setText = (id, val) => {
-                const el = document.getElementById(id);
-                if (el) el.textContent = val;
-            };
-
-            const isServiceOpen = document.getElementById('service-view') && !document.getElementById('service-view').classList.contains('hidden');
-            const navHomeIcon = document.getElementById('nav-home-icon');
-            if (navHomeIcon) navHomeIcon.innerHTML = isServiceOpen ? NAV_BACK_SVG : NAV_HOME_SVG;
-            setText('nav-home-label', isServiceOpen ? t.navBack : t.navHome);
-            setText('nav-orders-label', t.navOrders);
-            setText('nav-settings-label', t.navSettings);
-            setText('home-heading', t.homeHeading);
-            setText('home-subtitle', t.homeSubtitle);
-            setText('home-gram-desc', t.homeGramDesc);
-            setText('home-stars-desc', t.homeStarsDesc);
-            setText('home-premium-desc', t.homePremiumDesc);
-            setText('service-header-subtitle', t.serviceSubtitle);
-            setText('recipient-label', t.recipientLabel);
-            setText('send-to-self-btn', t.sendToSelf);
-            setText('preset-packages-title', t.presetPackages);
-            setText('fast-delivery-badge', t.fastDelivery);
-            setText('summary-selected-label', t.summaryLabel);
-            setText('summary-total-label', t.totalLabel);
-            setText('buy-cta-label', t.buyCta);
-            setText('orders-heading', t.ordersHeading);
-            setText('orders-history-badge', t.ordersHistory);
-            setText('settings-heading', t.settingsHeading);
-            setText('settings-subtitle', t.settingsSubtitle);
-            setText('lang-section-title', t.langTitle);
-            setText('custom-price-caption', t.customPriceLabel);
-
-            const usernameInput = document.getElementById('recipient-username');
-            if (usernameInput) usernameInput.placeholder = t.usernamePlaceholder;
-
-            if (activeTab === 'gram') {
-                setText('custom-amount-label', t.customGramLabel);
-            } else if (activeTab === 'stars') {
-                setText('custom-amount-label', t.customStarsLabel);
-            }
-
-            ['uz', 'ru', 'en'].forEach(code => {
-                const btn = document.getElementById(`lang-btn-${code}`);
-                if (!btn) return;
-                if (currentLang === code) {
-                    btn.classList.add('border-sky-400', 'bg-sky-500/15', 'text-sky-400');
-                } else {
-                    btn.classList.remove('border-sky-400', 'bg-sky-500/15', 'text-sky-400');
+// ... existing code ... -->
+                    btn.className = 'py-2.5 px-3 rounded-xl border border-white/[0.08] bg-white/[0.04] text-xs font-display font-semibold text-slate-200 flex flex-col items-center gap-1 transition';
                 }
             });
+
+            updateServiceRateCard();
         }
 
+        function updateServiceRateCard() {
+// ... existing code ... -->
         function setLanguage(lang) {
             currentLang = lang;
             localStorage.setItem(STORAGE_KEYS.LANG, lang);
             applyLanguage();
             renderOrders();
         }
-
-        // Main Screen Navigation
-        function switchMainView(view) {
-            const t = TRANSLATIONS[currentLang] || TRANSLATIONS.uz;
-            const homeView = document.getElementById('home-view');
-            const serviceView = document.getElementById('service-view');
-            const ordersView = document.getElementById('orders-view');
-            const settingsView = document.getElementById('settings-view');
-
-            const homeBtn = document.getElementById('view-home-btn');
-            const ordersBtn = document.getElementById('view-orders-btn');
-            const settingsBtn = document.getElementById('view-settings-btn');
-            const navHomeIcon = document.getElementById('nav-home-icon');
-            const navHomeLabel = document.getElementById('nav-home-label');
-
-            if (homeView) homeView.classList.toggle('hidden', view !== 'home');
-            if (serviceView) serviceView.classList.add('hidden');
-            if (ordersView) ordersView.classList.toggle('hidden', view !== 'orders');
-            if (settingsView) settingsView.classList.toggle('hidden', view !== 'settings');
-
-            if (navHomeIcon) navHomeIcon.innerHTML = NAV_HOME_SVG;
-            if (navHomeLabel) navHomeLabel.textContent = t.navHome;
-
-            if (homeBtn) homeBtn.classList.toggle('active', view === 'home');
-            if (ordersBtn) ordersBtn.classList.toggle('active', view === 'orders');
-            if (settingsBtn) settingsBtn.classList.toggle('active', view === 'settings');
-
-            if (view === 'orders') renderOrders();
-            if (view === 'settings') {
-                applyLanguage();
-            }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        // Open Dedicated Service Screen (GRAM / Stars / Premium)
-        function openServiceScreen(serviceType) {
-            const t = TRANSLATIONS[currentLang] || TRANSLATIONS.uz;
-            const homeView = document.getElementById('home-view');
-            const serviceView = document.getElementById('service-view');
-            const ordersView = document.getElementById('orders-view');
-            const settingsView = document.getElementById('settings-view');
-
-            if (homeView) homeView.classList.add('hidden');
-            if (ordersView) ordersView.classList.add('hidden');
-            if (settingsView) settingsView.classList.add('hidden');
-            if (serviceView) serviceView.classList.remove('hidden');
-
-            const homeBtn = document.getElementById('view-home-btn');
-            const ordersBtn = document.getElementById('view-orders-btn');
-            const settingsBtn = document.getElementById('view-settings-btn');
-            const navHomeIcon = document.getElementById('nav-home-icon');
-            const navHomeLabel = document.getElementById('nav-home-label');
-
-            if (navHomeIcon) navHomeIcon.innerHTML = NAV_BACK_SVG;
-            if (navHomeLabel) navHomeLabel.textContent = t.navBack;
-
-            if (homeBtn) homeBtn.classList.add('active');
-            if (ordersBtn) ordersBtn.classList.remove('active');
-            if (settingsBtn) settingsBtn.classList.remove('active');
-
-            setupServiceTab(serviceType);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function setupServiceTab(tab) {
-            activeTab = tab;
-            const t = TRANSLATIONS[currentLang] || TRANSLATIONS.uz;
-
-            const badgeConfig = {
-                gram: {
-                    icon: `<svg class="w-4 h-4" viewBox="0 0 36 36" fill="none"><defs><mask id="gram-sparkle-cutout-mini"><rect width="36" height="36" fill="white"/><path d="M22.2 10.5C22.5 9.8 23.5 9.8 23.8 10.5L25.1 13.7C25.25 14.05 25.55 14.35 25.9 14.5L29.1 15.8C29.8 16.1 29.8 17.1 29.1 17.4L25.9 18.7C25.55 18.85 25.25 19.15 25.1 19.5L23.8 22.7C23.5 23.4 22.5 23.4 22.2 22.7L20.9 19.5C20.75 19.15 20.45 18.85 20.1 18.7L16.9 17.4C16.2 17.1 16.2 16.1 16.9 15.8L20.1 14.5C20.45 14.35 20.75 14.05 20.9 13.7L22.2 10.5Z" fill="black"/></mask></defs><path d="M10.8 7.5H25.2C26.4 7.5 27.5 8.1 28.2 9.1L31.4 13.8C32.2 15.0 32.1 16.6 31.1 17.7L19.8 30.1C18.8 31.2 17.2 31.2 16.2 30.1L4.9 17.7C3.9 16.6 3.8 15.0 4.6 13.8L7.8 9.1C8.5 8.1 9.6 7.5 10.8 7.5Z" fill="currentColor" mask="url(#gram-sparkle-cutout-mini)"/></svg>`,
-                    title: 'GRAM',
-                    cls: 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-500/10 border border-sky-400/25 text-xs font-display font-bold text-sky-400'
-                },
-                stars: {
-                    icon: `<svg class="w-4 h-4" viewBox="0 0 32 32" fill="none"><path d="M14.55 4.25C15.15 3.05 16.85 3.05 17.45 4.25L20.35 10.1C20.58 10.57 21.03 10.9 21.55 10.98L28.0 11.92C29.32 12.11 29.85 13.73 28.9 14.66L24.22 19.22C23.85 19.58 23.68 20.11 23.77 20.62L24.87 27.05C25.1 28.36 23.72 29.36 22.54 28.74L16.76 25.7C16.29 25.45 15.71 25.45 15.24 25.7L9.46 28.74C8.28 29.36 6.9 28.36 7.13 27.05L8.23 20.62C8.32 20.11 8.15 19.58 7.78 19.22L3.1 14.66C2.15 13.73 2.68 12.11 4.0 11.92L10.45 10.98C10.97 10.9 11.42 10.57 11.65 10.1L14.55 4.25Z" fill="url(#tg-star-main)"/></svg>`,
-                    title: 'Stars',
-                    cls: 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-400/25 text-xs font-display font-bold text-amber-400'
-                },
-                premium: {
-                    icon: `<svg class="w-4 h-4" viewBox="0 0 32 32" fill="none"><path d="M14.55 4.25C15.15 3.05 16.85 3.05 17.45 4.25L20.35 10.1C20.58 10.57 21.03 10.9 21.55 10.98L28.0 11.92C29.32 12.11 29.85 13.73 28.9 14.66L24.22 19.22C23.85 19.58 23.68 20.11 23.77 20.62L24.87 27.05C25.1 28.36 23.72 29.36 22.54 28.74L16.76 25.7C16.29 25.45 15.71 25.45 15.24 25.7L9.46 28.74C8.28 29.36 6.9 28.36 7.13 27.05L8.23 20.62C8.32 20.11 8.15 19.58 7.78 19.22L3.1 14.66C2.15 13.73 2.68 12.11 4.0 11.92L10.45 10.98C10.97 10.9 11.42 10.57 11.65 10.1L14.55 4.25Z" fill="url(#tg-prem-main)"/></svg>`,
-                    title: 'Premium',
-                    cls: 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-violet-500/10 border border-violet-400/25 text-xs font-display font-bold text-violet-400'
-                }
-            };
-
-            const cfg = badgeConfig[tab] || badgeConfig.gram;
-            const badgeEl = document.getElementById('service-screen-badge');
-            const iconEl = document.getElementById('service-screen-icon');
-            const titleEl = document.getElementById('service-screen-title');
-            if (badgeEl) badgeEl.className = cfg.cls;
-            if (iconEl) iconEl.innerHTML = cfg.icon;
-            if (titleEl) titleEl.textContent = cfg.title;
-
-            const customBox = document.getElementById('custom-amount-box');
-            const customLabel = document.getElementById('custom-amount-label');
-            const customRateBadge = document.getElementById('custom-unit-rate-badge');
-            const customInput = document.getElementById('custom-amount-input');
-            const customCalcPrice = document.getElementById('custom-calculated-price');
-
-            customAmountValue = 0;
-            if (customInput) customInput.value = '';
-            if (customCalcPrice) customCalcPrice.textContent = '0 so‘m';
-
-            if (tab === 'premium') {
-                if (customBox) customBox.classList.add('hidden');
-            } else {
-                if (customBox) customBox.classList.remove('hidden');
-                if (tab === 'gram') {
-                    if (customLabel) customLabel.textContent = t.customGramLabel;
-                    if (customRateBadge) customRateBadge.textContent = `1 GRAM = ${formatSum(customRates.gram)}`;
-                } else {
-                    if (customLabel) customLabel.textContent = t.customStarsLabel;
-                    if (customRateBadge) customRateBadge.textContent = `1 Stars = ${formatSum(customRates.stars)}`;
-                }
-            }
-
-            const list = catalog[tab] || [];
-            selectedPackage = list[0] || null;
-            renderPackages();
-            updateOrderSummary();
-        }
-
-        function renderPackages() {
-            const grid = document.getElementById('packages-grid');
-            if (!grid) return;
-            const list = catalog[activeTab] || [];
-
+// ... existing code ... -->
             grid.innerHTML = list.map(pkg => {
-                const isSelected = selectedPackage && selectedPackage.id === pkg.id && customAmountValue === 0;
+                const isSelected = selectedPackage && !selectedPackage.isCustom && selectedPackage.id === pkg.id;
                 return `
-                    <button type="button" onclick="selectPackage('${pkg.id}')" class="pkg-card ${isSelected ? 'selected' : ''}">
-                        <div class="flex items-center justify-between mb-1.5">
-                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.06] text-slate-300">${pkg.badge || 'Top'}</span>
-                            <span class="w-4 h-4 rounded-full border ${isSelected ? 'border-sky-400 bg-sky-400' : 'border-slate-500/50'} flex items-center justify-center text-[10px] text-slate-950 font-bold">
-                                ${isSelected ? '✓' : ''}
-                            </span>
+                    <button type="button" onclick="selectPresetPackage('${escapeHtml(pkg.id)}')" class="pkg-card ${isSelected ? 'selected' : ''}">
+                        <div class="flex items-center justify-between gap-1 mb-1.5">
+                            <span class="text-sm font-display font-bold text-white">${escapeHtml(pkg.label)}</span>
+                            ${pkg.badge ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-400/20">${escapeHtml(pkg.badge)}</span>` : ''}
                         </div>
-                        <div class="text-sm font-display font-bold text-white">${pkg.label}</div>
-                        <div class="text-xs font-mono-num font-semibold text-sky-400 mt-1">${formatSum(pkg.price)}</div>
+                        <div class="text-xs font-mono-num font-bold text-sky-400">${formatSum(pkg.price)}</div>
                     </button>
                 `;
             }).join('');
         }
-
-        function selectPackage(pkgId) {
-            const list = catalog[activeTab] || [];
-            const found = list.find(item => item.id === pkgId);
-            if (!found) return;
-            selectedPackage = found;
-            customAmountValue = 0;
-            const customInput = document.getElementById('custom-amount-input');
-            const customCalcPrice = document.getElementById('custom-calculated-price');
-            if (customInput) customInput.value = '';
-            if (customCalcPrice) customCalcPrice.textContent = '0 so‘m';
-            renderPackages();
-            updateOrderSummary();
-        }
-
-        function handleCustomAmountInput(val) {
-            const num = parseInt(val, 10);
-            const calcEl = document.getElementById('custom-calculated-price');
-            if (!num || num <= 0) {
-                customAmountValue = 0;
-                if (calcEl) calcEl.textContent = '0 so‘m';
-                const list = catalog[activeTab] || [];
-                selectedPackage = list[0] || null;
-                renderPackages();
-                updateOrderSummary();
-                return;
-            }
-
-            customAmountValue = num;
-            const unitRate = activeTab === 'gram' ? customRates.gram : customRates.stars;
-            const total = num * unitRate;
-            if (calcEl) calcEl.textContent = formatSum(total);
-            selectedPackage = {
-                id: 'custom',
-                amount: num,
-                label: `${num.toLocaleString('ru-RU')} ${activeTab === 'gram' ? 'GRAM' : 'Stars'}`,
-                price: total
-            };
-            renderPackages();
-            updateOrderSummary();
-        }
-
-        function updateOrderSummary() {
-            const nameEl = document.getElementById('summary-package-name');
-            const priceEl = document.getElementById('summary-total-price');
-            if (!selectedPackage) {
-                if (nameEl) nameEl.textContent = '—';
-                if (priceEl) priceEl.textContent = '0 so‘m';
-                return;
-            }
-            if (nameEl) nameEl.textContent = selectedPackage.label;
-            if (priceEl) priceEl.textContent = formatSum(selectedPackage.price);
-        }
-
-        function fillMyUsername() {
-            const input = document.getElementById('recipient-username');
-            if (!input) return;
-            const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-            if (tgUser && tgUser.username) {
-                input.value = tgUser.username;
-                showToast(`@${tgUser.username} kiritildi`);
-            } else {
-                input.focus();
-                showToast('Telegram username kiriting');
-            }
-        }
-
-        // Checkout Modal
-        function openCheckoutModal() {
-            const input = document.getElementById('recipient-username');
-            const username = input ? input.value.trim().replace(/^@+/, '') : '';
-            if (!username) {
-                showToast('Avval @username kiriting!');
-                if (input) input.focus();
-                return;
-            }
-            if (!selectedPackage || selectedPackage.price <= 0) {
-                showToast('Paket yoki miqdorni tanlang!');
-                return;
-            }
-
-            const serviceTitleMap = { gram: 'GRAM', stars: 'Stars', premium: 'Premium' };
-            document.getElementById('modal-service-name').textContent = `${serviceTitleMap[activeTab]} • ${selectedPackage.label}`;
-            document.getElementById('modal-recipient-name').textContent = `@${username}`;
-            document.getElementById('modal-total-amount').textContent = formatSum(selectedPackage.price);
-
-            renderPaymentMethodsInModal();
-            const modal = document.getElementById('checkout-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeCheckoutModal() {
-            const modal = document.getElementById('checkout-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function renderPaymentMethodsInModal() {
-            const listEl = document.getElementById('payment-methods-list');
-            const activeMethods = paymentMethods.filter(m => m.enabled && m.id !== 'ton');
-            if (!activeMethods.some(m => m.id === selectedPaymentId) && activeMethods[0]) {
-                selectedPaymentId = activeMethods[0].id;
-            }
-
-            listEl.innerHTML = activeMethods.map(m => {
-                const active = m.id === selectedPaymentId;
-                return `
-                    <button type="button" onclick="selectPaymentMethod('${m.id}')" class="p-3 rounded-xl border text-xs font-display font-bold flex items-center justify-between transition ${active ? 'border-sky-400 bg-sky-500/15 text-sky-400' : 'border-white/[0.08] bg-white/[0.04] text-slate-300'}">
-                        <span>${m.name}</span>
-                        <span>${active ? '●' : '○'}</span>
-                    </button>
-                `;
-            }).join('');
-
-            const currentMethod = activeMethods.find(m => m.id === selectedPaymentId) || activeMethods[0];
-            if (currentMethod) {
-                document.getElementById('payment-provider-label').textContent = currentMethod.name;
-                document.getElementById('payment-card-number').textContent = currentMethod.card;
-                document.getElementById('payment-card-holder').textContent = currentMethod.holder || 'NEEDEASY';
-            }
-        }
-
-        function selectPaymentMethod(id) {
-            selectedPaymentId = id;
-            renderPaymentMethodsInModal();
-        }
-
-        function copyPaymentCard() {
-            const cardText = document.getElementById('payment-card-number').textContent.replace(/\s+/g, '');
-            const temp = document.createElement('textarea');
-            temp.value = cardText;
-            document.body.appendChild(temp);
-            temp.select();
-            try {
-                document.execCommand('copy');
-                showToast('Karta raqami nusxalandi!');
-            } catch (e) {
-                showToast('Nusxalab bo‘lmadi');
-            }
-            document.body.removeChild(temp);
-        }
-
-        function confirmOrder() {
-            const input = document.getElementById('recipient-username');
-            const username = input ? input.value.trim().replace(/^@+/, '') : '';
-            const method = paymentMethods.find(m => m.id === selectedPaymentId) || paymentMethods[0];
-
-            const newOrder = {
-                id: 'ND-' + Math.floor(100000 + Math.random() * 900000),
-                service: activeTab.toUpperCase(),
-                packageLabel: selectedPackage.label,
-                recipient: '@' + username,
-                price: selectedPackage.price,
-                paymentMethod: method ? method.name : 'Click',
-                status: 'pending',
-                createdAt: new Date().toLocaleString('uz-UZ', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })
-            };
-
-            orders.unshift(newOrder);
-            saveJsonState(STORAGE_KEYS.ORDERS, orders);
-            closeCheckoutModal();
-            showToast('Buyurtma yuborildi! Tez orada tasdiqlanadi.');
-            switchMainView('orders');
-        }
-
-        function renderOrders() {
-            const listEl = document.getElementById('orders-list');
-            const badgeEl = document.getElementById('orders-count-badge');
-            const t = TRANSLATIONS[currentLang] || TRANSLATIONS.uz;
-
-            if (badgeEl) {
-                badgeEl.textContent = orders.length;
-                badgeEl.classList.toggle('hidden', orders.length === 0);
-            }
-
-            if (!listEl) return;
-            if (orders.length === 0) {
-                listEl.innerHTML = `
-                    <div class="glass-card p-6 text-center space-y-2">
-                        <div class="text-2xl">📭</div>
-                        <div class="text-sm font-display font-bold text-white">${t.ordersEmptyTitle}</div>
-                        <p class="text-xs text-slate-400">${t.ordersEmptyDesc}</p>
-                    </div>
-                `;
-                return;
-            }
-
+// ... existing code ... -->
             const statusBadge = {
                 pending: '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-400/25">Kutilmoqda</span>',
                 approved: '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-400/25">Tasdiqlandi</span>',
@@ -1316,263 +980,22 @@
 
             listEl.innerHTML = orders.map(ord => `
                 <div class="glass-card p-4 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-mono-num font-bold text-sky-400">${ord.id}</span>
-                        ${statusBadge[ord.status] || statusBadge.pending}
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <div class="text-sm font-display font-bold text-white">${ord.service} • ${ord.packageLabel}</div>
-                            <div class="text-xs text-slate-400 mt-0.5">${ord.recipient} • ${ord.paymentMethod}</div>
-                        </div>
-                        <div class="text-right">
-                            <div class="text-xs font-mono-num font-bold text-white">${formatSum(ord.price)}</div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">${ord.createdAt}</div>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        // Secret 5-Tap Admin Trigger on "Needeasy"
-        function handleSecretAdminTap() {
-            secretTapCount++;
-            clearTimeout(secretTapTimer);
-            secretTapTimer = setTimeout(() => {
-                secretTapCount = 0;
-            }, 1500);
-
-            if (secretTapCount >= 5) {
-                secretTapCount = 0;
-                openAdminLogin();
-            }
-        }
-
-        function getCurrentTgUserIdentity() {
-            const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-            if (!u) return null;
-            return {
-                id: String(u.id || ''),
-                username: String(u.username || '').toLowerCase()
-            };
-        }
-
-        function openAdminLogin() {
-            if (adminOwner) {
-                const currentUser = getCurrentTgUserIdentity();
-                const idMatch = currentUser && adminOwner.id && currentUser.id === adminOwner.id;
-                const userMatch = currentUser && adminOwner.username && currentUser.username === adminOwner.username;
-                if (!idMatch && !userMatch) {
-                    showToast('Ruxsat rad etildi: faqat egasi kira oladi!');
-                    return;
-                }
-            }
-            document.getElementById('admin-pin-input').value = '';
-            const modal = document.getElementById('admin-login-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeAdminLoginModal() {
-            const modal = document.getElementById('admin-login-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function verifyAdminPin() {
-            const entered = document.getElementById('admin-pin-input').value.trim();
-            if (entered !== adminPin) {
-                showToast('Noto‘g‘ri PIN kod!');
-                return;
-            }
-            closeAdminLoginModal();
-            openAdminPanel();
-        }
-
-        function openAdminPanel() {
-            updateAdminOwnerStatus();
-            renderAdminOrders();
-            renderAdminPricesEditor();
-            renderAdminPaymentsEditor();
-            switchAdminTab('orders');
-            const modal = document.getElementById('admin-panel-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeAdminPanel() {
-            const modal = document.getElementById('admin-panel-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function switchAdminTab(tab) {
-            ['orders', 'prices', 'security'].forEach(t => {
-                const sec = document.getElementById(`admin-section-${t}`);
-                const btn = document.getElementById(`admin-tab-${t}`);
-                if (sec) sec.classList.toggle('hidden', t !== tab);
-                if (btn) {
-                    if (t === tab) {
-                        btn.className = 'py-2 rounded-xl text-xs font-display font-bold bg-sky-500/20 text-sky-400 border border-sky-400/30';
-                    } else {
-                        btn.className = 'py-2 rounded-xl text-xs font-display font-bold bg-white/[0.04] text-slate-300';
-                    }
-                }
-            });
-        }
-
-        function renderAdminOrders() {
-            const container = document.getElementById('admin-orders-list');
-            if (!container) return;
-            if (orders.length === 0) {
-                container.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">Hozircha buyurtmalar mavjud emas</div>';
-                return;
-            }
-
+// ... existing code ... -->
             container.innerHTML = orders.map((ord, idx) => `
                 <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-mono-num font-bold text-sky-400">${ord.id}</span>
-                        <span class="text-[11px] text-slate-400">${ord.createdAt}</span>
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-mono-num font-bold text-sky-400">${escapeHtml(ord.id)}</span>
+                        <span class="font-mono-num font-bold text-white">${formatSum(ord.price)}</span>
                     </div>
-                    <div class="text-xs text-white font-semibold">${ord.service} • ${ord.packageLabel} → <span class="text-sky-400">${ord.recipient}</span></div>
-                    <div class="text-xs font-mono-num text-slate-300">${formatSum(ord.price)} (${ord.paymentMethod})</div>
-                    <div class="flex gap-2 pt-1">
-                        <button type="button" onclick="setOrderStatus(${idx}, 'approved')" class="flex-1 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-display font-bold">
-                            ✓ Tasdiqlash
-                        </button>
-                        <button type="button" onclick="setOrderStatus(${idx}, 'rejected')" class="flex-1 py-2 rounded-xl bg-rose-500/20 border border-rose-400/30 text-rose-300 text-xs font-display font-bold">
-                            ✕ Rad etish
-                        </button>
+                    <div class="text-xs text-slate-300">${escapeHtml(ord.service)} • ${escapeHtml(ord.packageLabel)} → <span class="text-sky-400">${escapeHtml(ord.recipient)}</span></div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="setOrderStatus(${idx}, 'approved')" class="flex-1 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-display font-bold">Tasdiqlash</button>
+                        <button type="button" onclick="setOrderStatus(${idx}, 'rejected')" class="flex-1 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/30 text-rose-300 text-xs font-display font-bold">Rad etish</button>
                     </div>
                 </div>
             `).join('');
         }
-
-        function setOrderStatus(index, status) {
-            if (!orders[index]) return;
-            orders[index].status = status;
-            saveJsonState(STORAGE_KEYS.ORDERS, orders);
-            renderAdminOrders();
-            renderOrders();
-            showToast(status === 'approved' ? 'Buyurtma tasdiqlandi!' : 'Buyurtma rad etildi');
-        }
-
-        function renderAdminPricesEditor() {
-            document.getElementById('admin-rate-gram').value = customRates.gram;
-            document.getElementById('admin-rate-stars').value = customRates.stars;
-
-            const container = document.getElementById('admin-packages-editor');
-            const sections = [
-                { key: 'gram', title: 'GRAM paketlari' },
-                { key: 'stars', title: 'Stars paketlari' },
-                { key: 'premium', title: 'Premium paketlari' }
-            ];
-
-            container.innerHTML = sections.map(sec => `
-                <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] space-y-2">
-                    <h4 class="text-xs font-display font-bold text-white">${sec.title}</h4>
-                    ${(catalog[sec.key] || []).map((pkg, idx) => `
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs text-slate-300">${pkg.label}</span>
-                            <input id="pkg-price-${sec.key}-${idx}" type="number" value="${pkg.price}" class="field-input w-32 px-2.5 py-1.5 rounded-lg text-xs font-mono-num text-right">
-                        </div>
-                    `).join('')}
-                </div>
-            `).join('');
-        }
-
-        function saveAdminPrices() {
-            const gRate = parseInt(document.getElementById('admin-rate-gram').value, 10);
-            const sRate = parseInt(document.getElementById('admin-rate-stars').value, 10);
-            if (gRate > 0) customRates.gram = gRate;
-            if (sRate > 0) customRates.stars = sRate;
-
-            ['gram', 'stars', 'premium'].forEach(key => {
-                (catalog[key] || []).forEach((pkg, idx) => {
-                    const inp = document.getElementById(`pkg-price-${key}-${idx}`);
-                    const val = inp ? parseInt(inp.value, 10) : 0;
-                    if (val > 0) pkg.price = val;
-                });
-            });
-
-            saveJsonState(STORAGE_KEYS.RATES, customRates);
-            saveJsonState(STORAGE_KEYS.CATALOG, catalog);
-            setupServiceTab(activeTab);
-            showToast('Barcha narxlar yangilandi!');
-        }
-
-        function renderAdminPaymentsEditor() {
-            const container = document.getElementById('admin-payments-editor');
-            container.innerHTML = paymentMethods.map((m, idx) => `
-                <div class="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-display font-bold text-white">${m.name}</span>
-                        <label class="inline-flex items-center gap-1.5 text-xs text-slate-300">
-                            <input id="pay-enabled-${idx}" type="checkbox" ${m.enabled ? 'checked' : ''}>
-                            <span>Faol</span>
-                        </label>
-                    </div>
-                    <input id="pay-card-${idx}" type="text" value="${m.card}" placeholder="Karta raqami" class="field-input w-full px-3 py-2 rounded-lg text-xs font-mono-num">
-                    <input id="pay-holder-${idx}" type="text" value="${m.holder}" placeholder="Karta egasi" class="field-input w-full px-3 py-2 rounded-lg text-xs">
-                </div>
-            `).join('');
-        }
-
-        function saveAdminPayments() {
-            paymentMethods.forEach((m, idx) => {
-                const enabledEl = document.getElementById(`pay-enabled-${idx}`);
-                const cardEl = document.getElementById(`pay-card-${idx}`);
-                const holderEl = document.getElementById(`pay-holder-${idx}`);
-                if (enabledEl) m.enabled = enabledEl.checked;
-                if (cardEl && cardEl.value.trim()) m.card = cardEl.value.trim();
-                if (holderEl && holderEl.value.trim()) m.holder = holderEl.value.trim();
-            });
-            saveJsonState(STORAGE_KEYS.PAYMENTS, paymentMethods);
-            showToast('To‘lov sozlamalari saqlandi!');
-        }
-
-        function updateAdminPin() {
-            const newPin = document.getElementById('admin-new-pin').value.trim();
-            if (newPin.length < 4) {
-                showToast('Maxfiy kod kamida 4 ta belgidan iborat bo‘lsin');
-                return;
-            }
-            adminPin = newPin;
-            localStorage.setItem(STORAGE_KEYS.PIN, adminPin);
-            document.getElementById('admin-new-pin').value = '';
-            showToast('Admin maxfiy kodi yangilandi!');
-        }
-
-        function updateAdminOwnerStatus() {
-            const el = document.getElementById('admin-owner-status');
-            if (!el) return;
-            if (adminOwner) {
-                el.textContent = `Qulflangan: ${adminOwner.username ? '@' + adminOwner.username : 'ID ' + adminOwner.id}`;
-            } else {
-                el.textContent = 'Faqat PIN kod bilan himoyalangan';
-            }
-        }
-
-        function bindAdminToCurrentUser() {
-            const user = getCurrentTgUserIdentity();
-            if (!user || (!user.id && !user.username)) {
-                showToast('Telegram hisob ma’lumoti topilmadi');
-                return;
-            }
-            adminOwner = user;
-            saveJsonState(STORAGE_KEYS.OWNER, adminOwner);
-            updateAdminOwnerStatus();
-            showToast('Admin panel sizning hisobingizga qulflandi!');
-        }
-
-        function unbindAdminOwner() {
-            adminOwner = null;
-            localStorage.removeItem(STORAGE_KEYS.OWNER);
-            updateAdminOwnerStatus();
-            showToast('Hisob qulfi olib tashlandi');
-        }
-
+// ... existing code ... -->
         // App Initialization
         applyTelegramTheme();
         applyLanguage();
