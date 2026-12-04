@@ -200,6 +200,26 @@
         html.theme-light .border-white\/\[0\.08\] {
             border-color: rgba(15, 23, 42, 0.09) !important;
         }
+        html.theme-light #admin-section-security .text-sky-300 {
+            color: #0369a1 !important;
+        }
+        html.theme-light #admin-section-security .text-amber-300 {
+            color: #b45309 !important;
+        }
+        html.theme-light #admin-section-security .text-emerald-300 {
+            color: #047857 !important;
+        }
+        html.theme-light #admin-section-security .bg-slate-800 {
+            background-color: #e2e8f0 !important;
+            color: #0f172a !important;
+            border-color: rgba(15, 23, 42, 0.16) !important;
+        }
+        html.theme-light #toast-box {
+            background-color: rgba(255, 255, 255, 0.96) !important;
+            color: #0f172a !important;
+            border-color: rgba(15, 23, 42, 0.14) !important;
+            box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.18) !important;
+        }
 
         .cta-primary {
             background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 55%, #4f46e5 100%);
@@ -316,15 +336,10 @@
                 <!-- GRAM Card -->
                 <button type="button" onclick="openServiceScreen('gram')" class="glass-card w-full p-5 flex items-center justify-between text-left group active:scale-[0.99]">
                     <div class="flex items-center gap-3.5 min-w-0">
-                        <div class="w-12 h-12 shrink-0 rounded-2xl bg-[#249ef7] border border-[#38bdf8]/40 flex items-center justify-center shadow-lg shadow-[#249ef7]/25">
+                        <div class="w-12 h-12 shrink-0 rounded-2xl bg-[#269ef6] border border-[#38bdf8]/40 flex items-center justify-center shadow-lg shadow-[#269ef6]/25">
                             <svg class="w-8 h-8 block shrink-0" viewBox="0 0 36 36" width="32" height="32" fill="none" preserveAspectRatio="xMidYMid meet">
-                                <defs>
-                                    <mask id="gram-sparkle-cutout">
-                                        <rect width="36" height="36" fill="white"/>
-                                        <path d="M22.2 10.5C22.5 9.8 23.5 9.8 23.8 10.5L25.1 13.7C25.25 14.05 25.55 14.35 25.9 14.5L29.1 15.8C29.8 16.1 29.8 17.1 29.1 17.4L25.9 18.7C25.55 18.85 25.25 19.15 25.1 19.5L23.8 22.7C23.5 23.4 22.5 23.4 22.2 22.7L20.9 19.5C20.75 19.15 20.45 18.85 20.1 18.7L16.9 17.4C16.2 17.1 16.2 16.1 16.9 15.8L20.1 14.5C20.45 14.35 20.75 14.05 20.9 13.7L22.2 10.5Z" fill="black"/>
-                                    </mask>
-                                </defs>
-                                <path d="M10.4 8.2H25.6C26.7 8.2 27.7 8.7 28.4 9.7L31.4 13.9C32.1 14.9 32.0 16.3 31.1 17.2L19.7 28.4C18.7 29.4 17.3 29.4 16.3 28.4L4.9 17.2C4.0 16.3 3.9 14.9 4.6 13.9L7.6 9.7C8.3 8.7 9.3 8.2 10.4 8.2Z" fill="#ffffff" mask="url(#gram-sparkle-cutout)"/>
+                                <path d="M10.2 8.5H25.8C26.7 8.5 27.5 9 28 9.8L31.4 15.2C31.9 16 31.8 17 31.2 17.7L19.4 29.8C18.5 30.7 17.1 30.7 16.2 29.8L4.4 17.7C3.8 17 3.7 16 4.2 15.2L7.6 9.8C8.1 9 8.9 8.5 10.2 8.5Z" fill="#ffffff"/>
+                                <path d="M22.5 12.6C22.8 12.6 23.1 12.8 23.2 13.1L24.2 15.6L26.7 16.6C27 16.7 27.2 17 27.2 17.3C27.2 17.6 27 17.9 26.7 18L24.2 19L23.2 21.5C23.1 21.8 22.8 22 22.5 22C22.2 22 21.9 21.8 21.8 21.5L20.8 19L18.3 18C18 17.9 17.8 17.6 17.8 17.3C17.8 17 18 16.7 18.3 16.6L20.8 15.6L21.8 13.1C21.9 12.8 22.2 12.6 22.5 12.6Z" fill="#269ef6"/>
                             </svg>
                         </div>
                         <div class="min-w-0">
@@ -659,53 +674,52 @@
                 </div>
 
                 <div id="admin-section-prices" class="hidden space-y-4">
-                    <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] space-y-2.5">
-                        <h4 class="text-xs font-display font-bold text-sky-400">1 birlik narxi (so‘m)</h4>
-                        <p class="text-[11px] text-slate-400">1 GRAM yoki 1 Stars narxi o‘zgartirilsa, mos paket narxlari ham avtomatik hisoblanadi.</p>
+                    <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] space-y-3">
+                        <h4 class="text-xs font-display font-bold text-sky-300">Jonli kurslar (1 birlik narxi)</h4>
                         <div class="grid grid-cols-2 gap-2.5">
                             <div>
-                                <label class="text-[11px] text-slate-400">1 GRAM narxi</label>
-                                <input id="admin-rate-gram" type="number" oninput="syncPackagePricesWithRate('gram', this.value)" class="field-input w-full mt-1 px-3 py-2 rounded-xl text-xs font-mono-num">
+                                <label for="admin-rate-gram" class="block text-[11px] text-slate-400 mb-1">1 GRAM (so‘m)</label>
+                                <input id="admin-rate-gram" type="number" min="1" oninput="syncPackagePricesWithRate('gram', this.value)" class="field-input w-full px-3 py-2 rounded-xl text-xs font-mono-num">
                             </div>
                             <div>
-                                <label class="text-[11px] text-slate-400">1 Stars narxi</label>
-                                <input id="admin-rate-stars" type="number" oninput="syncPackagePricesWithRate('stars', this.value)" class="field-input w-full mt-1 px-3 py-2 rounded-xl text-xs font-mono-num">
+                                <label for="admin-rate-stars" class="block text-[11px] text-slate-400 mb-1">1 Stars (so‘m)</label>
+                                <input id="admin-rate-stars" type="number" min="1" oninput="syncPackagePricesWithRate('stars', this.value)" class="field-input w-full px-3 py-2 rounded-xl text-xs font-mono-num">
                             </div>
                         </div>
                     </div>
 
                     <div id="admin-packages-editor" class="space-y-3"></div>
 
-                    <button type="button" onclick="saveAdminPrices()" class="cta-primary w-full py-3 rounded-xl font-display font-bold text-xs">
+                    <button type="button" onclick="saveAdminPrices()" class="cta-primary w-full py-3 rounded-2xl font-display font-bold text-xs">
                         Narxlarni saqlash
                     </button>
                 </div>
 
                 <div id="admin-section-security" class="hidden space-y-4">
-                    <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] space-y-3">
-                        <h4 class="text-xs font-display font-bold text-sky-400">To‘lov tizimlari (Click / Payme)</h4>
-                        <div id="admin-payments-editor" class="space-y-3"></div>
+                    <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] space-y-2.5">
+                        <h4 class="text-xs font-display font-bold text-sky-300">To‘lov kartalari</h4>
+                        <div id="admin-payments-editor" class="space-y-2.5"></div>
                         <button type="button" onclick="saveAdminPayments()" class="cta-primary w-full py-2.5 rounded-xl font-display font-bold text-xs">
-                            To‘lov ma’lumotlarini saqlash
+                            Kartalarni saqlash
                         </button>
                     </div>
 
                     <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] space-y-2.5">
-                        <h4 class="text-xs font-display font-bold text-amber-400">Admin maxfiy kodini o‘zgartirish</h4>
+                        <h4 class="text-xs font-display font-bold text-amber-300">Admin maxfiy kodini o‘zgartirish</h4>
                         <input id="admin-new-pin" type="text" maxlength="32" autocomplete="off" placeholder="Yangi kod (harf, raqam, belgi: masalan Need#2026)" class="field-input w-full px-3 py-2.5 rounded-xl text-xs font-mono-num">
-                        <button type="button" onclick="updateAdminPin()" class="w-full py-2.5 rounded-xl bg-amber-500/20 border border-amber-400/30 text-amber-300 font-display font-bold text-xs">
+                        <button type="button" onclick="updateAdminPin()" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 hover:bg-amber-400 font-display font-bold text-xs shadow-md shadow-amber-500/20 transition">
                             Yangi kodni saqlash
                         </button>
                     </div>
 
                     <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] space-y-2.5">
-                        <h4 class="text-xs font-display font-bold text-emerald-400">Faqat egasiga qulflash</h4>
-                        <p class="text-[11px] text-slate-400">Admin panelni o‘zingizning Telegram hisobingizga bog‘lasangiz, boshqa hech kim PIN kodni bilsa ham kira olmaydi.</p>
+                        <h4 class="text-xs font-display font-bold text-emerald-300">Faqat egasiga qulflash</h4>
+                        <p class="text-[11px] text-slate-300">Admin panelni o‘zingizning Telegram hisobingizga bog‘lasangiz, boshqa hech kim PIN kodni bilsa ham kira olmaydi.</p>
                         <div class="flex gap-2">
-                            <button type="button" onclick="bindAdminToCurrentUser()" class="flex-1 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 font-display font-bold text-xs">
+                            <button type="button" onclick="bindAdminToCurrentUser()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 hover:bg-emerald-400 font-display font-bold text-xs shadow-md shadow-emerald-500/20 transition">
                                 Menga bog‘lash
                             </button>
-                            <button type="button" onclick="unbindAdminOwner()" class="px-3 py-2.5 rounded-xl bg-white/[0.05] border border-white/[0.08] text-slate-300 font-display font-semibold text-xs">
+                            <button type="button" onclick="unbindAdminOwner()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-white font-display font-semibold text-xs transition">
                                 Ochish
                             </button>
                         </div>
@@ -716,7 +730,7 @@
     </div>
 
     <!-- Custom Toast Notification -->
-    <div id="toast-box" class="fixed top-14 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2.5 rounded-2xl bg-slate-900/95 text-white text-xs font-medium border border-white/15 shadow-2xl backdrop-blur-md">
+    <div id="toast-box" class="fixed top-[calc(var(--header-height)+10px)] left-1/2 -translate-x-1/2 z-[60] hidden max-w-[90vw] px-4 py-2.5 rounded-2xl bg-slate-900/95 text-white text-xs font-medium border border-white/15 shadow-2xl backdrop-blur-md text-center">
         <span id="toast-message">Xabar</span>
     </div>
 
@@ -1103,7 +1117,7 @@
             const customBox = document.getElementById('custom-amount-box');
 
             if (serviceKey === 'gram') {
-                icon.textContent = '◈';
+                icon.innerHTML = `<svg class="w-4 h-4 inline-block" viewBox="0 0 36 36" fill="none"><path d="M10.2 8.5H25.8C26.7 8.5 27.5 9 28 9.8L31.4 15.2C31.9 16 31.8 17 31.2 17.7L19.4 29.8C18.5 30.7 17.1 30.7 16.2 29.8L4.4 17.7C3.8 17 3.7 16 4.2 15.2L7.6 9.8C8.1 9 8.9 8.5 10.2 8.5Z" fill="currentColor"/><path d="M22.5 12.6C22.8 12.6 23.1 12.8 23.2 13.1L24.2 15.6L26.7 16.6C27 16.7 27.2 17 27.2 17.3C27.2 17.6 27 17.9 26.7 18L24.2 19L23.2 21.5C23.1 21.8 22.8 22 22.5 22C22.2 22 21.9 21.8 21.8 21.5L20.8 19L18.3 18C18 17.9 17.8 17.6 17.8 17.3C17.8 17 18 16.7 18.3 16.6L20.8 15.6L21.8 13.1C21.9 12.8 22.2 12.6 22.5 12.6Z" fill="#06070a"/></svg>`;
                 title.textContent = 'GRAM';
                 badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-500/10 border border-sky-400/25 text-xs font-display font-bold text-sky-400';
                 customBox.classList.remove('hidden');
