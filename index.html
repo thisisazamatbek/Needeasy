@@ -330,7 +330,6 @@
                         <div class="min-w-0">
                             <div class="text-[16px] font-display font-bold text-white flex items-center gap-2">
                                 <span>GRAM</span>
-                                <span id="badge-gram" class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-400/20">Tezkor</span>
                             </div>
                             <p id="home-gram-desc" class="text-xs text-slate-400 mt-0.5">Telegram GRAM tokenlarini xarid qilish</p>
                         </div>
@@ -361,7 +360,6 @@
                         <div class="min-w-0">
                             <div class="text-[16px] font-display font-bold text-white flex items-center gap-2">
                                 <span>Stars</span>
-                                <span id="badge-stars" class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-400/20">Ommabop</span>
                             </div>
                             <p id="home-stars-desc" class="text-xs text-slate-400 mt-0.5">Telegram Stars yulduzlarini tezkor olish</p>
                         </div>
@@ -439,7 +437,7 @@
                     <label for="custom-amount-input" id="custom-amount-label" class="text-xs font-semibold text-slate-300">O‘zingiz xohlagan GRAM miqdorini kiriting</label>
                 </div>
                 <div class="flex items-center gap-2.5">
-                    <input id="custom-amount-input" type="number" min="1" inputmode="numeric" oninput="handleCustomAmountInput(this.value)" placeholder="Masalan: 250" class="field-input flex-1 px-3.5 py-2.5 rounded-xl text-sm font-mono-num font-semibold">
+                    <input id="custom-amount-input" type="number" min="0.1" step="any" inputmode="decimal" oninput="handleCustomAmountInput(this.value)" placeholder="Masalan: 1.5 yoki 250" class="field-input flex-1 px-3.5 py-2.5 rounded-xl text-sm font-mono-num font-semibold">
                     <div class="px-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-right min-w-[116px]">
                         <div id="custom-price-caption" class="text-[10px] text-slate-400">Narxi</div>
                         <div id="custom-calculated-price" class="text-xs font-mono-num font-bold text-white">0 so‘m</div>
@@ -632,17 +630,18 @@
     <!-- ADMIN PANEL MODAL -->
     <div id="admin-panel-modal" class="fixed inset-0 z-50 hidden flex-col bg-slate-950">
         <div class="w-full h-full flex flex-col overflow-hidden bg-[var(--bg-main)] text-[var(--text-primary)]">
-            <div class="p-4 pt-[calc(1rem+var(--tg-safe-area-inset-top,0px))] border-b border-white/[0.08] flex items-center justify-between shrink-0">
-                <div>
-                    <h3 class="text-base font-display font-bold text-white flex items-center gap-2">
+            <div class="relative p-4 pt-[calc(1rem+var(--header-height))] flex items-center justify-between shrink-0">
+                <div class="w-9 shrink-0"></div>
+                <div class="flex-1 text-center min-w-0">
+                    <h3 class="text-base font-display font-bold text-white flex items-center justify-center gap-2">
                         <span>🛡️ Admin Boshqaruvi</span>
                     </h3>
                     <p id="admin-owner-status" class="text-[11px] text-slate-400">Himoya holati</p>
                 </div>
-                <button type="button" onclick="closeAdminPanel()" class="w-9 h-9 rounded-full bg-white/[0.06] text-slate-300 flex items-center justify-center">✕</button>
+                <button type="button" onclick="closeAdminPanel()" class="w-9 h-9 shrink-0 rounded-full bg-white/[0.06] text-slate-300 flex items-center justify-center">✕</button>
             </div>
 
-            <div class="grid grid-cols-3 gap-1.5 p-3 border-b border-white/[0.08] shrink-0">
+            <div class="grid grid-cols-3 gap-1.5 p-3 shrink-0">
                 <button type="button" onclick="switchAdminTab('orders')" id="admin-tab-orders" class="py-2 rounded-xl text-xs font-display font-bold bg-sky-500/20 text-sky-400 border border-sky-400/30">
                     Buyurtmalar
                 </button>
@@ -1141,7 +1140,9 @@
         }
 
         function handleCustomAmountInput(rawVal) {
-            const amount = Math.max(0, Math.floor(Number(rawVal) || 0));
+            const normalized = String(rawVal ?? '').replace(',', '.').trim();
+            const parsed = parseFloat(normalized);
+            const amount = Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed * 1000) / 1000 : 0;
             customAmountValue = amount;
 
             if (amount <= 0) {
@@ -1154,14 +1155,15 @@
             }
 
             const rate = activeTab === 'stars' ? Number(customRates.stars || 260) : Number(customRates.gram || 180);
-            const totalPrice = amount * rate;
+            const totalPrice = Math.round(amount * rate);
             const unitLabel = activeTab === 'stars' ? 'Stars' : 'GRAM';
+            const formattedAmount = amount.toLocaleString('ru-RU', { maximumFractionDigits: 3 });
 
             document.getElementById('custom-calculated-price').textContent = formatSum(totalPrice);
             selectedPackage = {
                 id: 'custom_' + amount,
                 amount: amount,
-                label: `${amount.toLocaleString('ru-RU')} ${unitLabel}`,
+                label: `${formattedAmount} ${unitLabel}`,
                 price: totalPrice,
                 isCustom: true
             };
